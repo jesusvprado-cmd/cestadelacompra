@@ -58,6 +58,7 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .nom{font-weight:600;word-break:break-word}
 .cant{display:inline-block;margin-left:.35rem;background:var(--verdeclaro);color:var(--verde);border-radius:.5rem;padding:0 .4rem;font-size:.85em;font-weight:700}
 .por{display:block;font-size:.72rem;color:var(--gris);margin-top:.1rem}
+.por.viejo{color:var(--ambar);font-weight:600}
 .editar{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;color:var(--gris);font-size:1.1rem}
 .editar:active{background:var(--linea)}
 .hecho .check{background:var(--verde2);border-color:var(--verde2)}
@@ -414,6 +415,8 @@ function pintarSync(){
 /* ============ Utilidades ============ */
 const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function codigoAleatorio(n){const a='abcdefghjkmnpqrstuvwxyz23456789';const b=new Uint8Array(n);crypto.getRandomValues(b);return Array.from(b,x=>a[x%a.length]).join('');}
+function fechaCorta(t){if(!t)return'';const d=new Date(t),h=new Date(),dia=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const dif=Math.round((dia(h)-dia(d))/864e5);if(dif<=0)return'hoy';if(dif===1)return'ayer';const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return d.getDate()+' '+M[d.getMonth()]+(d.getFullYear()!==h.getFullYear()?' '+d.getFullYear():'');}
+function diasDesde(t){if(!t)return 0;const h=new Date(),d=new Date(t);return Math.round((new Date(h.getFullYear(),h.getMonth(),h.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);}
 function haceCuanto(t){if(!t)return'';const m=Math.round((Date.now()-t)/60000);if(m<1)return'ahora';if(m<60)return`hace ${m} min`;const h=Math.round(m/60);if(h<24)return`hace ${h} h`;const d=Math.round(h/24);return d===1?'ayer':`hace ${d} días`;}
 let tAviso=0;
 function aviso(msg,error,accion,fn){
@@ -513,9 +516,14 @@ function render(){
   main.innerHTML=h;
 }
 function filaItem(it){
-  let quien=it.por?`Añadido por ${it.por===CFG.nombre?'ti':it.por}`:'';
+  const partes=[];
+  if(it.por)partes.push(`Añadido por ${it.por===CFG.nombre?'ti':it.por}`);else if(it.creado)partes.push('Añadido');
+  if(it.creado)partes.push(fechaCorta(it.creado));
+  const dias=diasDesde(it.creado),viejo=!it.hecho&&it.creado&&dias>7;
+  if(viejo)partes.push(`hace ${dias} días`);
+  let quien=partes.join(' · ');
   if(it.hecho)quien=`Cogido${it.hechoPor?' por '+(it.hechoPor===CFG.nombre?'ti':it.hechoPor):''} ${haceCuanto(it.cuando)}`;
-  return `<div class="item ${it.hecho?'hecho':''}" data-id="${esc(it.id)}"><span class="check">${it.hecho?ico('check'):''}</span><span class="txt"><span class="nom">${esc(it.nombre)}</span>${it.cantidad?`<span class="cant">${esc(it.cantidad)}</span>`:''}${quien?`<span class="por">${esc(quien)}</span>`:''}</span><button class="editar" data-editar="${esc(it.id)}" aria-label="Editar">${ico('lapiz')}</button></div>`;
+  return `<div class="item ${it.hecho?'hecho':''}" data-id="${esc(it.id)}"><span class="check">${it.hecho?ico('check'):''}</span><span class="txt"><span class="nom">${esc(it.nombre)}</span>${it.cantidad?`<span class="cant">${esc(it.cantidad)}</span>`:''}${quien?`<span class="por${viejo?' viejo':''}">${esc(quien)}</span>`:''}</span><button class="editar" data-editar="${esc(it.id)}" aria-label="Editar">${ico('lapiz')}</button></div>`;
 }
 function pintarSugerencias(){
   const q=norm($('#entrada').value.trim());
