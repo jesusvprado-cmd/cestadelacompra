@@ -96,6 +96,9 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .hab{background:#f1f4f0;border-radius:2rem;padding:.5rem .85rem;font-size:.92rem}
 .hab.ya{background:var(--verde);color:#fff}
 .hab.borrar{background:#fdecea;color:var(--rojo)}
+.horden{display:flex;justify-content:flex-end;gap:.3rem;margin-top:.55rem;font-size:.85rem}
+.horden button{background:none;border:1px solid #d5dcd3;border-radius:2rem;padding:.25rem .75rem;color:#555}
+.horden button.sel{background:var(--verde);border-color:var(--verde);color:#fff}
 .rfila{display:flex;gap:.35rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--linea)}
 .rfila input[type=checkbox]{width:1.5rem;height:1.5rem;flex:none;accent-color:var(--verde)}
 .hoja .rfila .rs{flex:none;width:4.9rem;padding:.55rem .2rem;border-radius:.6rem;background:#f1f4f0;font-size:.72rem;font-weight:600;color:var(--gris);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -158,7 +161,7 @@ const store={
   get(k){try{if(AND){const v=AND.get(k);return v===''||v==null?null:v;}return localStorage.getItem(k);}catch(e){return null;}},
   set(k,v){try{if(AND)AND.set(k,v==null?'':String(v));else if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,String(v));}catch(e){}}
 };
-let CFG={nombre:'',db:'',hogar:'',gemini:'',modelo:'gemini-flash-latest',letra:'grande',lista:''};
+let CFG={nombre:'',db:'',hogar:'',gemini:'',modelo:'gemini-flash-latest',letra:'grande',lista:'',habOrden:'az',pantalla:true};
 try{Object.assign(CFG,JSON.parse(store.get('cfg')||'{}'));}catch(e){}
 function guardarCfg(){store.set('cfg',JSON.stringify(CFG));}
 
@@ -400,7 +403,7 @@ function conectar(){
   }
   pintarSync();
 }
-window.alVolver=()=>{if(configurado())conectar();comprobarActualizacion(false);};
+window.alVolver=()=>{if(configurado())conectar();comprobarActualizacion(false);recibirCompartido();};
 function pintarSync(){
   const el=$('#sync');
   let t,c='';
@@ -641,6 +644,7 @@ function abrirHabituales(){
   const v={html:()=>`<h2>Habituales</h2>
     <p class="nota">Lo que más compráis, para añadirlo con un toque a «${esc((D.listas[listaSel()]||{}).nombre||'')}». Se apunta solo cada vez que añadís algo. Verde = ya está en la lista (tócalo para quitarlo).</p>
     <input id="hB" placeholder="Buscar…" value="${esc(q)}">
+    <div class="horden"><button data-o="az" class="${CFG.habOrden!=='usados'?'sel':''}">A-Z</button><button data-o="usados" class="${CFG.habOrden==='usados'?'sel':''}">Más usados</button></div>
     <div id="hG" class="hgrid"></div>
     <div class="botones"><button id="hQ">${quitar?'Terminar de quitar':'Quitar habituales'}</button><button class="prim" id="hX">Hecho</button></div>`,
   montar:r=>{
@@ -648,6 +652,11 @@ function abrirHabituales(){
     inp.oninput=()=>{q=inp.value;v.actualizar();};
     r.querySelector('#hX').onclick=cerrar;
     r.querySelector('#hQ').onclick=()=>{quitar=!quitar;pintarModal();};
+    r.querySelectorAll('.horden [data-o]').forEach(b=>b.onclick=()=>{
+      CFG.habOrden=b.dataset.o;guardarCfg();
+      r.querySelectorAll('.horden [data-o]').forEach(x=>x.classList.toggle('sel',x===b));
+      v.actualizar();
+    });
     r.querySelector('#hG').onclick=e=>{
       const b=e.target.closest('[data-k]');if(!b)return;
       const k=b.dataset.k,h=D.habituales[k];if(!h)return;
@@ -662,7 +671,8 @@ function abrirHabituales(){
     const g=document.querySelector('#hG');if(!g)return;
     const L=listaSel(),nq=norm(q.trim());
     const hs=Object.entries(D.habituales).filter(([,h])=>h&&h.nombre&&(!nq||norm(h.nombre).includes(nq)))
-      .sort((a,b)=>((b[1].veces||0)-(a[1].veces||0))||norm(a[1].nombre).localeCompare(norm(b[1].nombre))).slice(0,250);
+      .sort((a,b)=>((b[1].veces||0)-(a[1].veces||0))||norm(a[1].nombre).localeCompare(norm(b[1].nombre),'es')).slice(0,250);
+    if(CFG.habOrden!=='usados')hs.sort((a,b)=>norm(a[1].nombre).localeCompare(norm(b[1].nombre),'es'));
     g.innerHTML=hs.length?hs.map(([k,h])=>`<button class="hab ${quitar?'borrar':(pendienteEnLista(L,k)?'ya':'')}" data-k="${esc(k)}">${quitar?'× ':(SEC[h.seccion]||SEC.otros).e}${esc(h.nombre)}</button>`).join('')
       :`<p class="nota">${nq?'No hay ninguno con ese nombre.':'Todavía no hay habituales: se irán apuntando solos a medida que añadáis productos.'}</p>`;
   }};
@@ -874,23 +884,42 @@ window.__voz=(texto,err)=>{
   log('Dictado:',texto);
   procesarDictado(texto);
 };
-async function procesarDictado(t){
+async function procesarDictado(t,compartido){
   const previo=revAbierta()&&REV?REV.texto:'';
   if(!revAbierta())REV=null;
   const textoTotal=previo?previo+' · '+t:t;
   if(CFG.gemini){
-    abrirRevision({texto:textoTotal,cargando:'Ordenando lo que has dicho…',error:''});
+    abrirRevision({texto:textoTotal,cargando:compartido?'Leyendo el mensaje…':'Ordenando lo que has dicho…',error:''});
+    const instr=compartido
+      ?`\nEste texto es un mensaje que alguien ha compartido desde otra app (por ejemplo WhatsApp). Puede llevar saludos, fechas, nombres o frases que no son productos: saca solo los productos que hay que comprar: «${t}»`
+      :`\nEste texto es lo que alguien ha dictado en voz alta; puede no tener comas ni puntos, así que sepáralo en productos con sentido: «${t}»`;
     let prods;
-    try{prods=await gemini([{text:promptBase()+`\nEste texto es lo que alguien ha dictado en voz alta; puede no tener comas ni puntos, así que sepáralo en productos con sentido: «${t}»`}]);}
-    catch(e){log('Gemini falló con el dictado, uso el método simple:',e.message);prods=trocearTexto(t);}
+    try{prods=await gemini([{text:promptBase()+instr}]);}
+    catch(e){log('Gemini falló con el texto, uso el método simple:',e.message);prods=trocearTexto(compartido?limpiarCompartido(t):t);}
     sumarProductos(prods);
     abrirRevision({cargando:''});
   }else{
     abrirRevision({texto:textoTotal,error:''});
-    sumarProductos(trocearTexto(t));
+    sumarProductos(trocearTexto(compartido?limpiarCompartido(t):t));
     abrirRevision({});
   }
 }
+
+/* ---- Texto compartido desde otra app (WhatsApp…) ---- */
+// Sin Gemini: quita la cabecera de WhatsApp («[10/12 9:40] Ana:») y verbos como «compra…» o «trae…».
+function limpiarCompartido(t){
+  return String(t||'').replace(/^\s*\[[^\]]{1,40}\]\s*[^:\n]{1,40}:\s*/gm,'')
+    .split(/[,;\n]+/).map(c=>c.replace(/^\s*(?:por favor,?\s+)?(?:compra|comprar|compras|trae|traer|traes|coge|coger|pilla|hace falta|hacen falta|necesitamos|falta|faltan)\s+/i,'')).join(', ');
+}
+function recibirCompartido(){
+  let t='';try{t=AND&&AND.textoCompartido?AND.textoCompartido():'';}catch(e){}
+  t=String(t||'').trim();if(!t)return;
+  log('Texto compartido:',t.slice(0,300));
+  if(!CFG.nombre||!configurado()){aviso('Primero configura la lista; luego vuelve a compartir el mensaje.',true);return;}
+  if(!listaSel()){aviso('Primero crea una lista',true);return;}
+  procesarDictado(t.slice(0,4000),true);
+}
+function aplicarPantalla(){try{if(AND&&AND.pantallaEncendida)AND.pantallaEncendida(CFG.pantalla!==false);}catch(e){}}
 
 /* ============ Actualizaciones de la app ============ */
 const REPO='jesusvprado-cmd/cestadelacompra';
@@ -970,6 +999,9 @@ function abrirAjustes(){
     <div class="botones"><button id="aProbar">Probar Gemini</button></div>
     <h3>Tamaño de letra</h3>
     <div class="opciones3">${[['normal','Normal'],['grande','Grande'],['muy','Muy grande']].map(([k,t])=>`<button data-letra="${k}" class="${CFG.letra===k?'sel':''}">${t}</button>`).join('')}</div>
+    <h3>Pantalla encendida</h3>
+    <p class="nota">Con la app abierta, el móvil no se apaga solo (útil en el súper). Al salir de la app vuelve a lo normal.</p>
+    <div class="opciones3">${[[true,'Sí'],[false,'No']].map(([k,t])=>`<button data-pant="${k}" class="${(CFG.pantalla!==false)===k?'sel':''}">${t}</button>`).join('')}</div>
     <h3>Orden de las secciones (como los pasillos de tu súper)</h3>
     <div id="aOrden">${ordenSecciones().map((s,i,a)=>`<div class="orden"><span>${SEC[s].e}${esc(SEC[s].n)}</span><button data-sube="${s}" ${i?'':'disabled'}>▲</button><button data-baja="${s}" ${i<a.length-1?'':'disabled'}>▼</button></div>`).join('')}</div>
     <h3>Actualizaciones</h3>
@@ -1001,6 +1033,7 @@ function abrirAjustes(){
       try{const p=await gemini([{text:promptBase()+'\nTexto dictado: «dos barras de pan y un litro de leche»'}]);aviso('Gemini funciona ('+CFG.modelo+'): '+p.map(x=>x.nombre).join(', '));q('#aM').value=CFG.modelo;}
       catch(e){aviso(e.message,true);}
     };
+    r.querySelectorAll('[data-pant]').forEach(b=>b.onclick=()=>{CFG.pantalla=b.dataset.pant==='true';guardarCfg();aplicarPantalla();pintarModal();});
     r.querySelectorAll('[data-letra]').forEach(b=>b.onclick=()=>{CFG.letra=b.dataset.letra;guardarCfg();aplicarLetra();pintarModal();render();});
     const mover=(s,d)=>{const o=ordenSecciones();const i=o.indexOf(s),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];escribir('PUT','ajustes/orden',o.join(','));pintarModal();};
     r.querySelectorAll('[data-sube]').forEach(b=>b.onclick=()=>mover(b.dataset.sube,-1));
@@ -1140,11 +1173,12 @@ function eventos(){
   window.addEventListener('resize',()=>document.documentElement.style.setProperty('--alto-cab',$('#cab').offsetHeight+'px'));
 }
 function arrancar(){
-  aplicarLetra();eventos();render();pintarSync();
+  aplicarLetra();aplicarPantalla();eventos();render();pintarSync();
   if(!CFG.nombre||!configurado())bienvenida();else conectar();
   setInterval(vaciarPend,15000);
   setInterval(()=>{if(!pila.length)render();},60000);
   setTimeout(()=>comprobarActualizacion(false),1500);
+  setTimeout(recibirCompartido,300);
 }
 arrancar();
 </script>
