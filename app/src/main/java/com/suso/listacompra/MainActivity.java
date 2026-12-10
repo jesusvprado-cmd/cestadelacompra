@@ -19,6 +19,7 @@ import android.provider.MediaStore;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.util.Base64;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -64,6 +65,8 @@ public class MainActivity extends Activity {
     private volatile int streamGen = 0;
     private volatile HttpURLConnection streamConn;
     private volatile boolean instalarAlVolver = false;
+    /** Texto que otra app (WhatsApp…) ha compartido con la nuestra y que el JavaScript aún no ha recogido. */
+    private volatile String textoCompartido = null;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -92,6 +95,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Puente(), "Android");
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+        recogerCompartido(getIntent());
 
         Actualizaciones.programar(this);
         pedirPermisoNotificaciones();
@@ -104,6 +108,21 @@ public class MainActivity extends Activity {
             prefs.edit().putBoolean("permisoNotifPedido", true).apply();
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 21);
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        recogerCompartido(i);
+        // onResume viene justo después y avisa al JavaScript (alVolver), que recoge el texto.
+    }
+
+    private void recogerCompartido(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (t != null && t.toString().trim().length() > 0) textoCompartido = t.toString();
+        i.setAction(Intent.ACTION_MAIN); // que no se vuelva a procesar si se recrea la pantalla
     }
 
     @Override
@@ -491,6 +510,19 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) { }
             return "";
+        }
+
+        @JavascriptInterface public String textoCompartido() {
+            String t = textoCompartido;
+            textoCompartido = null;
+            return t == null ? "" : t;
+        }
+
+        @JavascriptInterface public void pantallaEncendida(final boolean si) {
+            ui.post(() -> {
+                if (si) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
         }
 
         @JavascriptInterface public int versionCode() { return Actualizaciones.codigoInstalado(MainActivity.this); }
