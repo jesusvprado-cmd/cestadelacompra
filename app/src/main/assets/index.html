@@ -350,7 +350,7 @@ async function vaciarPend(){
       if(r.status>=200&&r.status<300){pend.shift();guardarPend();continue;}
       log('Escritura',op.m,op.p,'→',r.status,r.text.slice(0,200));
       if(r.status===400){pend.shift();guardarPend();continue;}
-      if(r.status===401||r.status===403){if(estadoSync!=='err')aviso('Firebase no deja guardar. Revisa las reglas de la base de datos (README, paso 1).',true);estadoSync='err';}
+      if(r.status===401||r.status===403){if(estadoSync!=='err')aviso('Firebase no deja guardar: revisa las reglas.',true);estadoSync='err';}
       break;
     }
   }finally{enviando=false;pintarSync();}
@@ -361,7 +361,7 @@ let estadoSync='off',es=null,primeraCarga=true;
 function idsItems(){const s=new Set();for(const l in D.items)for(const i in D.items[l]||{})s.add(l+'/'+i);return s;}
 function alRecibir(ev,dataStr){
   if(ev==='keep-alive')return;
-  if(ev==='cancel'||ev==='auth_revoked'){estadoSync='err';pintarSync();aviso('Firebase ha cortado la conexión: permiso denegado. Revisa las reglas (README).',true);log('SSE',ev,dataStr);return;}
+  if(ev==='cancel'||ev==='auth_revoked'){estadoSync='err';pintarSync();aviso('Firebase sin permiso: revisa las reglas.',true);log('SSE',ev,dataStr);return;}
   if(ev!=='put'&&ev!=='patch')return;
   let msg;try{msg=JSON.parse(dataStr);}catch(e){return;}
   if(!msg)return;
@@ -505,8 +505,8 @@ function render(){
   const its=itemsDe(L);
   const pend=its.filter(it=>!it.hecho),hechos=its.filter(it=>it.hecho).sort((a,b)=>(b.cuando||0)-(a.cuando||0));
   let h='';
-  if(!pend.length&&!hechos.length)h+=`<div class="vacio"><div>${ico('cesta')}</div><p>La lista «${esc(D.listas[L].nombre)}» está vacía.</p><p class="nota">Escribe arriba, usa el micrófono para dictar o la cámara para sacar una foto de una lista en papel.</p></div>`;
-  else if(!pend.length)h+=`<div class="vacio"><div>${ico('check')}</div><p>¡Todo comprado!</p></div>`;
+  if(!pend.length&&!hechos.length)h+=`<div class="vacio"><div>${ico('cesta')}</div><p>Lista vacía</p></div>`;
+  else if(!pend.length)h+=`<div class="vacio"><div>${ico('check')}</div><p>Todo comprado</p></div>`;
   for(const s of ordenSecciones()){
     const g=pend.filter(it=>(SEC[it.seccion]?it.seccion:'otros')===s).sort((a,b)=>norm(a.nombre).localeCompare(norm(b.nombre)));
     if(!g.length)continue;
@@ -594,7 +594,7 @@ function editarItem(L,id){
 /* ---- Listas ---- */
 function nuevaLista(){
   const SUG=['Gadis','Froiz','Mercadona','Lidl','Eroski','Carrefour','Alcampo','Farmacia','Carnicería','Ferretería'];
-  abrir({html:()=>`<h2>＋ Nueva lista</h2><label>Nombre</label><input id="nN" placeholder="Ej.: Gadis">
+  abrir({html:()=>`<h2>Nueva lista</h2><label>Nombre</label><input id="nN" placeholder="Ej.: Gadis">
     <div class="sugs">${SUG.filter(s=>!Object.values(D.listas).some(l=>norm(l.nombre)===norm(s))).map(s=>`<button class="sug" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <div class="botones"><button id="nX">Cancelar</button><button class="prim" id="nG">Crear</button></div>`,
   montar:r=>{
@@ -642,7 +642,6 @@ function opcionesLista(L){
 function abrirHabituales(){
   let q='',quitar=false;
   const v={html:()=>`<h2>Habituales</h2>
-    <p class="nota">Lo que más compráis, para añadirlo con un toque a «${esc((D.listas[listaSel()]||{}).nombre||'')}». Se apunta solo cada vez que añadís algo. Verde = ya está en la lista (tócalo para quitarlo).</p>
     <input id="hB" placeholder="Buscar…" value="${esc(q)}">
     <div class="horden"><button data-o="az" class="${CFG.habOrden!=='usados'?'sel':''}">A-Z</button><button data-o="usados" class="${CFG.habOrden==='usados'?'sel':''}">Más usados</button></div>
     <div id="hG" class="hgrid"></div>
@@ -674,7 +673,7 @@ function abrirHabituales(){
       .sort((a,b)=>((b[1].veces||0)-(a[1].veces||0))||norm(a[1].nombre).localeCompare(norm(b[1].nombre),'es')).slice(0,250);
     if(CFG.habOrden!=='usados')hs.sort((a,b)=>norm(a[1].nombre).localeCompare(norm(b[1].nombre),'es'));
     g.innerHTML=hs.length?hs.map(([k,h])=>`<button class="hab ${quitar?'borrar':(pendienteEnLista(L,k)?'ya':'')}" data-k="${esc(k)}">${quitar?'× ':(SEC[h.seccion]||SEC.otros).e}${esc(h.nombre)}</button>`).join('')
-      :`<p class="nota">${nq?'No hay ninguno con ese nombre.':'Todavía no hay habituales: se irán apuntando solos a medida que añadáis productos.'}</p>`;
+      :`<p class="nota">${nq?'Nada con ese nombre.':'Aún no hay habituales.'}</p>`;
   }};
   abrir(v);
 }
@@ -709,13 +708,13 @@ function sumarProductos(prods){
 }
 function htmlRev(){
   const L=listaSel(),n=REV.prods.filter(p=>p.ok&&p.nombre.trim()).length;
-  return `<h2>Revisa antes de añadir</h2>
+  return `<h2>Revisar</h2>
   ${REV.foto?`<img class="mini" src="data:image/jpeg;base64,${REV.foto}">`:''}
   ${REV.texto?`<div class="dicho">«${esc(REV.texto)}»</div>`:''}
   ${REV.cargando?`<div class="cargando"><span class="spin"></span>${esc(REV.cargando)}</div>`:''}
-  ${REV.error?`<p class="err">${esc(REV.error)}</p>${REV.foto?'<div class="botones"><button class="prim" id="rRe">Reintentar con la misma foto</button></div>':''}`:''}
+  ${REV.error?`<p class="err">${esc(REV.error)}</p>${REV.foto?'<div class="botones"><button class="prim" id="rRe">Reintentar</button></div>':''}`:''}
   <div id="rL">${REV.prods.map((p,i)=>`<div class="rfila ${p.ok?'':'no'}" data-i="${i}"><input type="checkbox" class="rk" ${p.ok?'checked':''}><button class="rs" data-sec="${p.seccion}" aria-label="Sección">${esc((SEC[p.seccion]||SEC.otros).c)}</button><input class="rn" value="${esc(p.nombre)}"><input class="rc" value="${esc(p.cantidad)}" placeholder="cant."></div>${p.ya?'<span class="ya-esta">Ya está en la lista (márcalo si quieres cambiar la cantidad)</span>':''}`).join('')}</div>
-  ${!REV.cargando&&!REV.prods.length&&!REV.error?'<p class="nota">No se ha encontrado ningún producto.</p>':''}
+  ${!REV.cargando&&!REV.prods.length&&!REV.error?'<p class="nota">No se ha encontrado nada.</p>':''}
   ${REV.cargando?'':`<div class="botones"><button id="rMas">＋ Otro a mano</button><button id="rVoz">Dictar más</button></div>`}
   <div class="botones"><button id="rNo">Cancelar</button><button class="prim" id="rOk" ${n&&!REV.cargando?'':'disabled'}>Añadir ${n} a «${esc((D.listas[L]||{}).nombre||'')}»</button></div>`;
 }
@@ -777,7 +776,7 @@ function mensajeGemini(r){
   if(r.status===0)return 'No hay conexión a internet.';
   if(/API_KEY_INVALID|API key not valid/i.test(t))return 'La clave de Gemini no es válida. Revísala en Ajustes.';
   if(r.status===403)return 'La clave de Gemini no tiene permiso. Crea una nueva en aistudio.google.com.';
-  if(r.status===429)return 'Se ha llegado al límite gratuito de Gemini por ahora. Espera un minuto y vuelve a probar.';
+  if(r.status===429)return 'Límite gratuito de Gemini. Prueba en un minuto.';
   if(r.status===400&&/location|region|country/i.test(t))return 'Gemini no está disponible desde aquí con esta clave.';
   return `Gemini ha fallado (código ${r.status}). Mira el registro en Ajustes.`;
 }
@@ -822,14 +821,12 @@ function pedirFoto(){
   if(!configurado()){bienvenida();return;}
   if(!CFG.gemini){
     abrir({html:()=>`<h2>Leer una lista en papel</h2>
-      <p>Para leer listas escritas a mano la app usa <b>Gemini</b>, la inteligencia artificial de Google. Hace falta una clave gratuita (se saca en 2 minutos con tu cuenta de Google).</p>
-      <p class="nota">Cómo: entra en <b>aistudio.google.com</b> → «Get API key» → «Create API key» → copia la clave y pégala en Ajustes. Está explicado en el README.</p>
+      <p>Hace falta una clave de Gemini (gratis en <b>aistudio.google.com</b>).</p>
       <div class="botones"><button id="gX">Ahora no</button><button class="prim" id="gA">Ir a Ajustes</button></div>`,
       montar:r=>{r.querySelector('#gX').onclick=cerrar;r.querySelector('#gA').onclick=()=>{cerrar();abrirAjustes();};}});
     return;
   }
-  abrir({html:()=>`<h2>Foto de una lista escrita</h2>
-    <p class="nota">Pon la lista sobre la mesa con buena luz y que se vea entera. Vale papel, post-it o pizarra.</p>
+  abrir({html:()=>`<h2>Foto de la lista</h2>
     <button class="boton prim bloque" id="fC">Hacer la foto</button>
     <button class="boton bloque" id="fG">Elegir de la galería</button>
     <button class="boton bloque" id="fX">Cancelar</button>`,
@@ -849,7 +846,7 @@ function tomarFoto(camara){
     img.src=URL.createObjectURL(file);
   };f.click();
 }
-window.__fotoCargando=()=>{REV=null;abrirRevision({cargando:'Preparando la foto…'});};
+window.__fotoCargando=()=>{REV=null;abrirRevision({cargando:'Preparando…'});};
 window.__foto=(b64,err)=>{
   if(!b64){if(revAbierta()&&REV&&!REV.prods.length){REV=null;cerrar();}if(err)aviso(err,true);return;}
   leerFoto(b64);
@@ -857,7 +854,7 @@ window.__foto=(b64,err)=>{
 async function leerFoto(b64){
   if(!revAbierta())REV=null;
   if(REV&&REV.foto===b64)REV.prods=REV.prods.filter(p=>p.ok&&p.nombre);
-  abrirRevision({foto:b64,cargando:'Leyendo la lista… (unos segundos)',error:''});
+  abrirRevision({foto:b64,cargando:'Leyendo…',error:''});
   try{
     const prods=await gemini([{text:promptBase()+'\nLa imagen es una lista de la compra escrita a mano (papel, post-it o pizarra). Ignora lo que esté tachado, fechas, precios y dibujos. Si no ves ninguna lista, devuelve "productos" vacío.'},{inline_data:{mime_type:'image/jpeg',data:b64}}]);
     sumarProductos(prods);
@@ -889,7 +886,7 @@ async function procesarDictado(t,compartido){
   if(!revAbierta())REV=null;
   const textoTotal=previo?previo+' · '+t:t;
   if(CFG.gemini){
-    abrirRevision({texto:textoTotal,cargando:compartido?'Leyendo el mensaje…':'Ordenando lo que has dicho…',error:''});
+    abrirRevision({texto:textoTotal,cargando:compartido?'Leyendo…':'Ordenando…',error:''});
     const instr=compartido
       ?`\nEste texto es un mensaje que alguien ha compartido desde otra app (por ejemplo WhatsApp). Puede llevar saludos, fechas, nombres o frases que no son productos: saca solo los productos que hay que comprar: «${t}»`
       :`\nEste texto es lo que alguien ha dictado en voz alta; puede no tener comas ni puntos, así que sepáralo en productos con sentido: «${t}»`;
@@ -915,7 +912,7 @@ function recibirCompartido(){
   let t='';try{t=AND&&AND.textoCompartido?AND.textoCompartido():'';}catch(e){}
   t=String(t||'').trim();if(!t)return;
   log('Texto compartido:',t.slice(0,300));
-  if(!CFG.nombre||!configurado()){aviso('Primero configura la lista; luego vuelve a compartir el mensaje.',true);return;}
+  if(!CFG.nombre||!configurado()){aviso('Primero configura la lista.',true);return;}
   if(!listaSel()){aviso('Primero crea una lista',true);return;}
   procesarDictado(t.slice(0,4000),true);
 }
@@ -931,7 +928,7 @@ async function comprobarActualizacion(manual){
   ultimaComprob=Date.now();
   const r=await http('GET',`https://api.github.com/repos/${REPO}/releases/latest`,null,{'Accept':'application/vnd.github+json'});
   log('Buscar actualización →',r.status);
-  if(r.status!==200){if(manual)aviso(r.status===404?'Todavía no hay versiones publicadas en GitHub.':'No se ha podido consultar GitHub ahora mismo.',r.status!==404);return;}
+  if(r.status!==200){if(manual)aviso(r.status===404?'No hay versiones publicadas.':'No se ha podido consultar GitHub.',r.status!==404);return;}
   let j;try{j=JSON.parse(r.text);}catch(e){return;}
   const codigo=parseInt(String(j.tag_name||'').replace(/\D/g,''))||0;
   const apk=(j.assets||[]).find(a=>/\.apk$/i.test(a.name||''));
@@ -984,32 +981,28 @@ function pegarDe(inp){if(AND){const t=AND.pegar();if(t)inp.value=t;}else if(navi
 
 function abrirAjustes(){
   const v={html:()=>`<h2>Ajustes</h2>
-    <label>Tu nombre (sale en lo que añades)</label><input id="aN" value="${esc(CFG.nombre)}">
+    <label>Tu nombre</label><input id="aN" value="${esc(CFG.nombre)}">
     <h3>Compartir la lista</h3>
-    ${esDemo()?'<p class="nota">Estás en modo prueba (solo en este móvil). Para compartir, crea la lista de casa con Firebase.</p><button class="boton prim bloque" id="aCrear">Crear la lista de casa</button>':
-      configurado()?`<p class="nota">Envía este código a tu mujer por WhatsApp. En su móvil, «Unirme con un código» y pegarlo.${CFG.gemini?' Lleva también la clave de Gemini, así su móvil también lee fotos.':''}</p>
-      <div class="botones"><button class="prim" id="aComp">Enviar el código</button></div>`:''}
+    ${esDemo()?'<p class="nota">Modo prueba: solo en este móvil.</p><button class="boton prim bloque" id="aCrear">Crear la lista de casa</button>':
+      configurado()?`      <div class="botones"><button class="prim" id="aComp">Enviar el código</button></div>`:''}
     <button class="boton bloque" id="aUnir">Unirme con un código</button>
-    ${configurado()&&!esDemo()?'<button class="boton bloque" id="aNueva">Cambiar a un código nuevo (si se ha filtrado)</button>':''}
+    ${configurado()&&!esDemo()?'<button class="boton bloque" id="aNueva">Cambiar a un código nuevo</button>':''}
     <label>Dirección de Firebase</label><input id="aDb" value="${esc(esDemo()?'':CFG.db)}" placeholder="https://…firebasedatabase.app" inputmode="url">
-    <h3>Leer fotos con Gemini</h3>
-    <label>Clave de Gemini (gratis en aistudio.google.com)</label><input id="aK" value="${esc(CFG.gemini)}" placeholder="AIza…" autocomplete="off">
+    <h3>Gemini</h3>
+    <label>Clave</label><input id="aK" value="${esc(CFG.gemini)}" placeholder="AIza…" autocomplete="off">
     <label>Modelo</label><input id="aM" value="${esc(CFG.modelo)}">
-    <p class="nota">Si el modelo deja de existir, la app busca otro sola.</p>
-    <div class="botones"><button id="aProbar">Probar Gemini</button></div>
+    <div class="botones"><button id="aProbar">Probar</button></div>
     <h3>Tamaño de letra</h3>
     <div class="opciones3">${[['normal','Normal'],['grande','Grande'],['muy','Muy grande']].map(([k,t])=>`<button data-letra="${k}" class="${CFG.letra===k?'sel':''}">${t}</button>`).join('')}</div>
     <h3>Pantalla encendida</h3>
-    <p class="nota">Con la app abierta, el móvil no se apaga solo (útil en el súper). Al salir de la app vuelve a lo normal.</p>
     <div class="opciones3">${[[true,'Sí'],[false,'No']].map(([k,t])=>`<button data-pant="${k}" class="${(CFG.pantalla!==false)===k?'sel':''}">${t}</button>`).join('')}</div>
-    <h3>Orden de las secciones (como los pasillos de tu súper)</h3>
+    <h3>Orden de las secciones</h3>
     <div id="aOrden">${ordenSecciones().map((s,i,a)=>`<div class="orden"><span>${SEC[s].e}${esc(SEC[s].n)}</span><button data-sube="${s}" ${i?'':'disabled'}>▲</button><button data-baja="${s}" ${i<a.length-1?'':'disabled'}>▼</button></div>`).join('')}</div>
     <h3>Actualizaciones</h3>
-    <p class="nota">Versión instalada: ${esc(AND&&AND.version?AND.version():VERSION_WEB)}. La app mira sola si hay versión nueva al abrirla y cada 12 horas (te avisa con una notificación).</p>
-    <div class="botones"><button id="aAct">Buscar actualizaciones</button></div>
-    <h3>Si algo no funciona</h3>
-    <div class="botones"><button id="aReg">Registro de pruebas</button></div>
     <p class="nota">Versión ${esc(AND&&AND.version?AND.version():VERSION_WEB)}</p>
+    <div class="botones"><button id="aAct">Buscar actualizaciones</button></div>
+    <h3>Si algo falla</h3>
+    <div class="botones"><button id="aReg">Registro de pruebas</button></div>
     <div class="botones"><button class="prim" id="aX">Hecho</button></div>`,
   montar:r=>{
     const q=s=>r.querySelector(s);
@@ -1050,7 +1043,7 @@ function abrirRegistro(){
     <div class="botones"><button id="rP">Prueba completa</button><button id="rC">Copiar todo</button></div><div class="botones"><button class="prim" id="rX">Cerrar</button></div>`,
   montar:r=>{
     r.querySelector('#rX').onclick=cerrar;
-    r.querySelector('#rC').onclick=()=>{if(AND)AND.copiar(texto());else navigator.clipboard&&navigator.clipboard.writeText(texto());aviso('Copiado. Pégalo en el chat con Claude.');};
+    r.querySelector('#rC').onclick=()=>{if(AND)AND.copiar(texto());else navigator.clipboard&&navigator.clipboard.writeText(texto());aviso('Copiado');};
     r.querySelector('#rP').onclick=async()=>{
       log('== Prueba completa ==');
       if(configurado()&&!esDemo()){const x=await http('GET',BASE()+'/listas.json?shallow=true',null,{});log('Firebase leer →',x.status,x.text.slice(0,200));}
@@ -1111,7 +1104,7 @@ function pasoCrear(){
   }});
 }
 function pasoCompartir(){
-  abrir({html:()=>`<h2>¡Lista creada!</h2>
+  abrir({html:()=>`<h2>Lista creada</h2>
     <p>Ahora envía el código a tu mujer. Ella instala la app, escribe su nombre, pulsa <b>«Tengo un código»</b> y pega el mensaje.</p>
     <div class="botones"><button class="prim" id="sC">Enviar por WhatsApp…</button></div>
     <p class="nota">También puedes enviarlo más tarde desde Ajustes.${CFG.gemini?'':' Para leer fotos de listas en papel, pon la clave de Gemini en Ajustes antes de enviar el código y así le vale también a ella.'}</p>
@@ -1130,7 +1123,7 @@ function pasoUnir(desdeBienvenida){
     r.querySelector('#uP').onclick=()=>pegarDe(t);
     r.querySelector('#uX').onclick=cerrar;
     r.querySelector('#uG').onclick=()=>{
-      try{const o=leerCodigo(t.value);unirse(o);cerrarTodo();aviso('¡Conectado! Ya veis la misma lista.');}
+      try{const o=leerCodigo(t.value);unirse(o);cerrarTodo();aviso('Conectado');}
       catch(e){aviso(e.message,true);}
     };
   }});
