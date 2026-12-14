@@ -3,16 +3,26 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M 54.00,26.59 Q 56.54,26.59 58.45,30.62 L 66.51,47.79"
+        android:strokeColor="#FFFFFF" android:strokeWidth="5.51"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M 54.00,26.59 Q 56.54,26.59 58.45,30.62 L 66.51,47.79"
+        android:strokeColor="#FF9000" android:strokeWidth="1.91"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M 31.53,50.76 L 34.71,75.88 Q 35.34,80.44 40.01,80.44 L 68.10,80.44 Q 72.76,80.44 73.40,75.88 L 76.58,50.76"
         android:strokeColor="#FFFFFF" android:strokeWidth="1.80"
         android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M 29.73,44.19 L 78.38,44.19 Q 81.03,44.19 81.03,46.84 L 81.03,48.11 Q 81.03,50.76 78.38,50.76 L 29.73,50.76 Q 27.08,50.76 27.08,48.11 L 27.08,46.84 Q 27.08,44.19 29.73,44.19 Z"
         android:strokeColor="#FFFFFF" android:strokeWidth="1.80"
-        android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M 40.75,47.37 L 49.55,29.77 M 67.36,47.37 L 58.56,29.77"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#FF9000" />
+    <path android:pathData="M 41.49,48.64 L 49.55,30.62 Q 51.46,26.59 54.00,26.59"
         android:strokeColor="#FFFFFF" android:strokeWidth="5.51"
         android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M 40.75,47.37 L 49.55,29.77 M 67.36,47.37 L 58.56,29.77"
+    <path android:pathData="M 41.49,48.64 L 49.55,30.62 Q 51.46,26.59 54.00,26.59"
+        android:strokeColor="#FF9000" android:strokeWidth="1.91"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M 54.00,26.59 Q 56.54,26.59 58.45,30.62 L 63.33,41.01"
         android:strokeColor="#FF9000" android:strokeWidth="1.91"
         android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M 39.16,58.71 L 41.28,60.83 L 45.10,56.80 M 39.16,65.60 L 41.28,67.72 L 45.10,63.69 M 39.16,72.49 L 41.28,74.61 L 45.10,70.58"
