@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         prefs = getSharedPreferences("lista", MODE_PRIVATE);
         portapapeles = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        getWindow().setStatusBarColor(0xFF2E7D32);
+        getWindow().setStatusBarColor(0xFFE06A00);
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
