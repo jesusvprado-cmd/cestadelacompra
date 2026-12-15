@@ -57,6 +57,8 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .txt{flex:1;min-width:0;line-height:1.25}
 .nom{font-weight:600;word-break:break-word}
 .cant{display:inline-block;margin-left:.35rem;background:var(--claro);color:var(--acento);border-radius:.5rem;padding:0 .4rem;font-size:.85em;font-weight:700}
+.detalle{display:block;font-size:.85rem;font-style:italic;color:#8a5a00;margin-top:.1rem;word-break:break-word}
+.hecho .detalle{color:var(--gris)}
 .por{display:block;font-size:.72rem;color:var(--gris);margin-top:.1rem}
 .por.viejo{color:var(--rojo);font-weight:600}
 .editar{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;color:var(--gris);font-size:1.1rem}
@@ -246,7 +248,9 @@ const RE_INI=new RegExp('^(\\d+(?:[.,]\\d+)?|(?:'+NUMW+')(?=\\s))\\s*(?:('+UNID+
 function parseLinea(txt){
   let s=String(txt||'').trim().replace(/^[-•*·]+\s*/,'').replace(/[.]+$/,'').trim();
   if(!s)return null;
-  let cantidad='';
+  let cantidad='',nota='';
+  const pn=s.match(/\s*\(([^()]*[^\d\s()][^()]*)\)/);
+  if(pn){const resto=(s.slice(0,pn.index)+' '+s.slice(pn.index+pn[0].length)).replace(/\s+/g,' ').trim();if(resto){s=resto;nota=pn[1].trim();}}
   const m=s.match(RE_INI);
   if(m&&m[0].length<s.length){
     const bruto=m[1].toLowerCase();
@@ -263,7 +267,7 @@ function parseLinea(txt){
     if(t&&t[1]){s=t[1];cantidad=t[2]||t[3]||t[4];}
   }
   s=cap(s);
-  return s?{nombre:s,cantidad}:null;
+  return s?(nota?{nombre:s,cantidad,nota}:{nombre:s,cantidad}):null;
 }
 function trocearTexto(t){
   const sinUn=Object.keys(NUM).filter(k=>!['un','una','uno','media','medio'].includes(k)).join('|');
@@ -456,10 +460,12 @@ function anadir(prods,L){
     if(ya){
       upd[ya.id+'/hecho']=false;upd[ya.id+'/hechoPor']=null;upd[ya.id+'/cuando']=null;
       if(p.cantidad)upd[ya.id+'/cantidad']=String(p.cantidad);
+      if(p.nota)upd[ya.id+'/nota']=String(p.nota);else if(ya.hecho&&ya.nota)upd[ya.id+'/nota']=null;
       if(sec!==ya.seccion)upd[ya.id+'/seccion']=sec;
     }else{
       const id=nuevoId();
       upd[id]={nombre,cantidad:String(p.cantidad||''),seccion:sec,por:CFG.nombre||'',hecho:false,creado:{'.sv':'timestamp'}};
+      if(p.nota)upd[id].nota=String(p.nota);
       actuales.push(Object.assign({id},upd[id]));
     }
     hab[k+'/nombre']=nombre;hab[k+'/seccion']=sec;hab[k+'/veces']={'.sv':{increment:1}};hab[k+'/ultima']={'.sv':'timestamp'};
@@ -471,7 +477,7 @@ function anadir(prods,L){
   return n;
 }
 function anadirTexto(v){
-  const prods=String(v||'').split(/[,;\n]+/).map(parseLinea).filter(Boolean).map(p=>Object.assign(p,{seccion:seccionPara(p.nombre)}));
+  const prods=String(v||'').split(/[,;\n]+(?![^(]*\))/).map(parseLinea).filter(Boolean).map(p=>Object.assign(p,{seccion:seccionPara(p.nombre)}));
   if(!prods.length)return;
   anadir(prods);
   $('#entrada').value='';pintarSugerencias();
@@ -526,7 +532,7 @@ function filaItem(it){
   if(viejo)partes.push(`hace ${dias} días`);
   let quien=partes.join(' · ');
   if(it.hecho)quien=`Cogido${it.hechoPor?' por '+(it.hechoPor===CFG.nombre?'ti':it.hechoPor):''} ${haceCuanto(it.cuando)}`;
-  return `<div class="item ${it.hecho?'hecho':''}" data-id="${esc(it.id)}"><span class="check">${it.hecho?ico('check'):''}</span><span class="txt"><span class="nom">${esc(it.nombre)}</span>${it.cantidad?`<span class="cant">${esc(it.cantidad)}</span>`:''}${quien?`<span class="por${viejo?' viejo':''}">${esc(quien)}</span>`:''}</span><button class="editar" data-editar="${esc(it.id)}" aria-label="Editar">${ico('lapiz')}</button></div>`;
+  return `<div class="item ${it.hecho?'hecho':''}" data-id="${esc(it.id)}"><span class="check">${it.hecho?ico('check'):''}</span><span class="txt"><span class="nom">${esc(it.nombre)}</span>${it.cantidad?`<span class="cant">${esc(it.cantidad)}</span>`:''}${it.nota?`<span class="detalle">${esc(it.nota)}</span>`:''}${quien?`<span class="por${viejo?' viejo':''}">${esc(quien)}</span>`:''}</span><button class="editar" data-editar="${esc(it.id)}" aria-label="Editar">${ico('lapiz')}</button></div>`;
 }
 function pintarSugerencias(){
   const q=norm($('#entrada').value.trim());
@@ -569,6 +575,7 @@ function editarItem(L,id){
   abrir({html:()=>`<h2>Editar producto</h2>
     <label>Producto</label><input id="eN" value="${esc(it.nombre)}">
     <label>Cantidad</label><input id="eC" value="${esc(it.cantidad||'')}" placeholder="Ej.: 2 · 1 kg · 6 latas">
+    <label>Nota</label><input id="eT" value="${esc(it.nota||'')}" placeholder="Ej.: los de coco, no los naturales">
     <label>Sección</label>${htmlSecciones(sec)}
     ${listasOrdenadas().length>1?`<label>Lista</label><select id="eL">${listasOrdenadas().map(x=>`<option value="${esc(x)}" ${x===L?'selected':''}>${esc(D.listas[x].nombre)}</option>`).join('')}</select>`:''}
     <p class="nota">${it.por?'Añadido por '+esc(it.por)+' ':''}${esc(haceCuanto(it.creado))}</p>
@@ -581,8 +588,9 @@ function editarItem(L,id){
       const nombre=cap(r.querySelector('#eN').value);if(!nombre)return;
       const cantidad=r.querySelector('#eC').value.trim();
       const L2=r.querySelector('#eL')?r.querySelector('#eL').value:L;
-      const datos={nombre,cantidad,seccion:sec};
-      if(L2!==L){const nuevo=Object.assign(JSON.parse(JSON.stringify(it)),datos);escribir('PATCH','',{[`items/${L}/${id}`]:null,[`items/${L2}/${id}`]:nuevo});}
+      const nota=r.querySelector('#eT').value.trim();
+      const datos={nombre,cantidad,seccion:sec,nota:nota||null};
+      if(L2!==L){const nuevo=Object.assign(JSON.parse(JSON.stringify(it)),datos);if(!nota)delete nuevo.nota;escribir('PATCH','',{[`items/${L}/${id}`]:null,[`items/${L2}/${id}`]:nuevo});}
       else escribir('PATCH',`items/${L}/${id}`,datos);
       const k=clave(nombre);
       escribir('PATCH','habituales/'+k,{nombre,seccion:sec});
