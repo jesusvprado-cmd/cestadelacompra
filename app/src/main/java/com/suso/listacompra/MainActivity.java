@@ -73,14 +73,18 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         prefs = getSharedPreferences("lista", MODE_PRIVATE);
         portapapeles = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        getWindow().setStatusBarColor(0xFFE06A00);
+        getWindow().setStatusBarColor(0xFFFF9000);
+        // Barra de estado naranja claro: iconos oscuros para que se lean.
+        if (Build.VERSION.SDK_INT >= 23)
+            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
-        s.setTextZoom(100);
+        // Respeta el tamaño de letra del sistema (Ajustes de Android → Tamaño de fuente).
+        s.setTextZoom(Math.round(getResources().getConfiguration().fontScale * 100));
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
