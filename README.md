@@ -54,11 +54,11 @@ La firma está en dos secretos del repositorio (**Settings → Secrets and varia
 - **Primer móvil:** tu nombre → «Crear nuestra lista» → pega la dirección de Firebase. Luego **Ajustes → Enviar el código** por WhatsApp.
 - **Segundo móvil:** su nombre → «Tengo un código» → pega el mensaje → **Unirme**.
 
-El código lleva la dirección de Firebase y la clave de Gemini. Si se filtra: **Ajustes → Cambiar a un código nuevo** y vuelve a enviarlo.
+El código lleva la dirección de Firebase y la clave de Gemini. Si se filtra: **Ajustes → Cambiar a un código nuevo**, elige borrar la antigua y vuelve a enviarlo.
 
 ## Si algo falla
 
-**Ajustes → Registro de pruebas → Copiar todo**. La clave de Gemini sale tapada.
+**Ajustes → Registro de pruebas → Copiar todo**. La clave de Gemini y el código de casa salen tapados.
 
 - Error de permiso: las reglas de Firebase están mal pegadas o sin publicar.
 - El micrófono no hace nada: hace falta la app de Google instalada y actualizada.

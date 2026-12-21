@@ -108,6 +108,7 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .hoja .rfila .rc{width:5.2rem;flex:none}
 .rfila.no{opacity:.5}
 .ya-esta{display:block;font-size:.7rem;color:var(--acento);margin:-.2rem 0 .2rem 2rem}
+.rnota{display:block;font-size:.8rem;font-style:italic;color:#8a5a00;margin:-.1rem 0 .3rem 2.9rem;word-break:break-word}
 .mini{display:block;max-width:100%;max-height:11rem;margin:0 auto .6rem;border-radius:.6rem}
 .dicho{background:var(--claro);border-radius:.6rem;padding:.5rem .7rem;font-size:.9rem;margin:.2rem 0 .6rem}
 .cargando{display:flex;align-items:center;gap:.6rem;padding:1rem .2rem;color:var(--gris)}
@@ -176,6 +177,8 @@ function log(...a){
   const t=new Date().toTimeString().slice(0,8);
   let s=a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ');
   if(CFG.gemini)s=s.split(CFG.gemini).join('***');
+  if(CFG.hogar&&CFG.hogar.length>=20)s=s.split(CFG.hogar).join('***');
+  s=s.replace(/LISTA-[A-Za-z0-9_-]+/g,'LISTA-***');
   REG.push(t+' '+s);if(REG.length>300)REG.shift();
 }
 
@@ -214,16 +217,16 @@ const cap=s=>{s=String(s||'').trim().replace(/\s+/g,' ');return s?s[0].toUpperCa
 
 const DIC={
 fruta:'fruta verdura hortaliza manzana mazá plátano banana pera naranja laranxa limón mandarina uva fresa fresón melón sandía kiwi piña melocotón nectarina albaricoque cereza ciruela mango papaya aguacate tomate lechuga leituga cebolla cebola cebolleta ajo allo patata pataca zanahoria cenoria pimiento pemento calabacín calabaza berenjena pepino brócoli coliflor espinaca acelga judía_verde judías_verdes vainas puerro champiñón seta perejil cilantro albahaca hierbabuena ensalada canónigo rúcula repollo lombarda col grelos nabiza nabo castaña apio alcachofa espárrago_verde rábano jengibre lima granada higo arándano frambuesa moras caqui membrillo',
-carne:'carne pollo pechuga muslo contramuslo alitas ternera vaca cerdo porco lomo filete chuleta hamburguesa salchicha costilla conejo cordero picada albóndiga panceta bacon beicon zorza raxo churrasco criollo solomillo entrecot carrillera secreto codillo hígado callos',
+carne:'carne carne_picada pollo pechuga muslo contramuslo alitas ternera vaca cerdo porco lomo filete chuleta hamburguesa salchicha costilla conejo cordero picada albóndiga panceta bacon beicon zorza raxo churrasco criollo solomillo entrecot carrillera secreto codillo hígado callos',
 pescado:'pescado peixe merluza pescadilla salmón bacalao sardina boquerón gamba langostino cigala mejillón almeja berberecho navaja calamar chipirón pulpo polbo sepia choco rape lubina dorada rodaballo xouba jurel xarda caballa lenguado marisco surimi palitos_de_cangrejo',
-charcuteria:'jamón chorizo salchichón fuet lomo_embuchado queso pavo mortadela lacón embutido york fiambre sobrasada morcilla cecina paleta salami',
+charcuteria:'jamón chorizo salchichón fuet lomo_embuchado queso pavo mortadela lacón embutido york fiambre sobrasada morcilla cecina paleta salami paté hummus tofu',
 lacteos:'leche yogur yogures yogurt nata mantequilla manteiga huevo ovos kéfir natillas flan cuajada batido margarina requesón queso_fresco petit',
-pan:'pan barra baguette chapata bollo bollería croissant cruasán magdalena bizcocho pan_de_molde pan_bimbo tostadas picos empanada rosca donut ensaimada',
-despensa:'arroz pasta macarrones espagueti spaghetti fideos tallarines lasaña lenteja garbanzo alubia fabas harina azúcar sal aceite vinagre atún bonito conserva tomate_frito tomate_triturado café cacao colacao cola_cao nesquik té infusión manzanilla poleo cereales galleta chocolate mermelada miel especias pimienta orégano pimentón comino caldo sopa puré mayonesa ketchup mostaza patatas_fritas frutos_secos nueces almendra cacahuete aceituna pipas levadura gelatina lata pan_rallado leche_condensada maíz quinoa avena azafrán snacks palomitas',
+pan:'pan barra baguette chapata bollo bollería croissant cruasán magdalena bizcocho pan_de_molde pan_bimbo tostadas picos empanada rosca donut ensaimada tarta pastel hojaldre',
+despensa:'arroz pasta macarrones espagueti spaghetti fideos tallarines lasaña lenteja garbanzo alubia fabas harina azúcar sal aceite vinagre atún bonito conserva tomate_frito tomate_triturado café cacao colacao cola_cao nesquik té infusión manzanilla poleo cereales galleta chocolate mermelada miel especias pimienta orégano pimentón comino caldo sopa puré mayonesa ketchup mostaza patatas_fritas frutos_secos nueces almendra cacahuete aceituna pipas levadura gelatina lata pan_rallado leche_condensada maíz quinoa avena azafrán snacks palomitas salsa crema_de_calabacín crema_de_calabaza crema_de_verdura crema_de_champiñones crema_de_marisco crema_de_cacao crema_de_cacahuete crema_de_avellana crema_de_arroz carne_de_membrillo tortita tortilla cuscús edulcorante sacarina stevia',
 congelados:'congelado congelados helado pizza croquetas guisantes hielo varitas nuggets empanadillas',
 bebidas:'agua vino cerveza refresco coca cocacola coca_cola pepsi zumo fanta aquarius nestea tónica gaseosa licor cava champán sidra ron ginebra whisky vermut mosto bebida isotónica',
-limpieza:'lejía detergente suavizante friegasuelos lavavajillas fairy papel_de_cocina rollo_de_cocina servilletas estropajo bayeta bolsas_de_basura bolsa_de_basura basura limpiacristales amoníaco amoniaco quitagrasas desengrasante papel_aluminio papel_de_aluminio papel_film film insecticida ambientador mopa fregona escoba guantes limpiador pastillas_lavavajillas sal_lavavajillas abrillantador antical pilas bombilla',
-higiene:'champú gel jabón desodorante pasta_de_dientes dentífrico cepillo_de_dientes colutorio papel_higiénico compresas tampones salvaslip cuchillas maquinilla espuma_de_afeitar crema colonia perfume algodón bastoncillos toallitas pañales tiritas ibuprofeno paracetamol gasas protector_solar suero laca acondicionador mascarilla preservativos hilo_dental pañuelos kleenex clínex',
+limpieza:'lejía detergente suavizante friegasuelos lavavajillas fairy papel_de_cocina rollo_de_cocina servilletas estropajo bayeta bolsas_de_basura bolsa_de_basura basura limpiacristales amoníaco amoniaco quitagrasas desengrasante papel_aluminio papel_de_aluminio papel_film film insecticida ambientador mopa fregona escoba guantes limpiador pastillas_lavavajillas sal_lavavajillas abrillantador antical pilas bombilla vela papel_de_horno papel_vegetal',
+higiene:'champú gel jabón desodorante pasta_de_dientes dentífrico cepillo_de_dientes colutorio papel_higiénico compresas tampones salvaslip cuchillas maquinilla espuma_de_afeitar crema colonia perfume algodón bastoncillos toallitas pañales tiritas ibuprofeno paracetamol gasas protector_solar suero laca acondicionador mascarilla preservativos hilo_dental pañuelos kleenex clínex leche_corporal leche_limpiadora aceite_corporal',
 mascotas:'pienso comida_de_perro comida_de_gato comida_perro comida_gato arena_gato arena_para_gato arena_de_gato latas_gato antiparasitario'
 };
 const DIC_ARR=[];
@@ -231,11 +234,21 @@ for(const [sec,txt] of Object.entries(DIC))for(const w of txt.split(/\s+/))if(w)
 DIC_ARR.sort((a,b)=>b[0].length-a[0].length);
 function seccionDiccionario(nombre){
   const n=' '+norm(nombre).replace(/[^a-z0-9]+/g,' ').trim()+' ';
-  for(const [w,sec] of DIC_ARR){
-    if(w.length<=3){if(new RegExp(' '+w+'(e?s)? ').test(n))return sec;}
-    else if(n.includes(' '+w))return sec;
+  if(/ (?:para|de) (?:perr|gat)[oa]s? /.test(n))return 'mascotas';
+  if(/ congelad[oa]s? /.test(n))return 'congelados';
+  if(/ (?:en|de) (?:lata|conserva) /.test(n))return 'despensa';
+  // «Filetes de merluza», «lata de cerveza»: manda lo que va detrás.
+  const resto=n.replace(/^ (?:barra|bote|bolsa|botella|brick|brik|caja|lata|paquete|tarro|filete|lomo|rodaja|medallon)(?:e?s)? de /,' ');
+  return (resto!==n&&buscarEnDic(resto))||buscarEnDic(n)||'otros';
+}
+// Gana la palabra que aparece antes («zumo de naranja» es zumo); si empatan, la más larga.
+function buscarEnDic(n){
+  let sec='',pos=Infinity;
+  for(const [w,s] of DIC_ARR){
+    const i=w.length<=3?n.search(new RegExp(' '+w+'(e?s)? ')):n.indexOf(' '+w);
+    if(i>=0&&i<pos){pos=i;sec=s;}
   }
-  return 'otros';
+  return sec;
 }
 function seccionPara(nombre,propuesta){
   const h=D.habituales[clave(nombre)];
@@ -248,7 +261,14 @@ function seccionPara(nombre,propuesta){
 const NUM={un:1,una:1,uno:1,dos:2,'dúas':2,duas:2,tres:3,cuatro:4,catro:4,cinco:5,seis:6,siete:7,sete:7,ocho:8,oito:8,nueve:9,nove:9,diez:10,dez:10,once:11,doce:12,quince:15,veinte:20,media:'1/2',medio:'1/2'};
 const UNID='kg|kilos?|g|gr|gramos?|l|litros?|docenas?|paquetes?|botes?|latas?|barras?|bolsas?|cajas?|botellas?|briks?|bricks?|tarros?|packs?|bandejas?|unidades?|piezas?|garrafas?|rollos?|sobres?|tabletas?|mallas?|manojos?|cuartos?';
 const NUMW=Object.keys(NUM).sort((a,b)=>b.length-a.length).join('|');
-const RE_INI=new RegExp('^(\\d+(?:[.,]\\d+)?|(?:'+NUMW+')(?=\\s))\\s*(?:('+UNID+')(?=\\s|$|\\.)\\.?)?\\s*(?:de\\s+)?','i');
+const NUMERO='\\d+(?:[.,]\\d+)?|(?:'+NUMW+')(?=\\s)';
+// Sin unidad hace falta un espacio detrás del número: «7up» es una marca, no 7 de «up».
+const RE_INI=new RegExp('^('+NUMERO+')(?:\\s*('+UNID+')(?=\\s|$|\\.)\\.?\\s*|\\s*[x×]\\s+|\\s+)(?:de\\s+)?','i');
+const RE_FIN=new RegExp('^(.*?)\\s+(?:x\\s*)?('+NUMERO+')\\s*('+UNID+')$','i');
+const RE_PACK=new RegExp('^(.*?)\\s+(\\d+\\s*[x×]\\s*\\d+(?:[.,]\\d+)?(?:\\s*(?:'+UNID+'))?)$','i');
+const RE_DECIMAL=new RegExp('(\\d),(\\d{1,3})(?=\\s*(?:(?:'+UNID+')(?![a-zñáéíóú])|de\\s|$|[,;\\n)]))','gi');
+// Separa por comas, punto y coma o líneas, sin cortar «1,5 l» ni lo que va entre paréntesis.
+const partirComas=t=>String(t||'').replace(RE_DECIMAL,'$1\u0001$2').split(/[,;\n]+(?![^(\n]*\))/).map(x=>x.replace(/\u0001/g,','));
 function parseLinea(txt){
   let s=String(txt||'').trim().replace(/^[-•*·]+\s*/,'').replace(/[.]+$/,'').trim();
   if(!s)return null;
@@ -267,17 +287,22 @@ function parseLinea(txt){
     }
   }
   if(!cantidad){
-    const t=s.match(/^(.*?)\s*(?:(?:x|×)\s*(\d+)|\((\d+)\)|\s(\d+))$/i);
-    if(t&&t[1]){s=t[1];cantidad=t[2]||t[3]||t[4];}
+    const pack=s.match(RE_PACK),fin=pack?null:s.match(RE_FIN);
+    if(pack){s=pack[1];cantidad=pack[2];}
+    else if(fin){s=fin[1];const b=fin[2].toLowerCase();cantidad=(/^\d/.test(b)?b:NUM[b])+' '+fin[3].toLowerCase();}
+    else{
+      const t=s.match(/^(.*?)(?:\s+(?:x|×)\s*(\d+)|\s*\((\d+)\)|\s+(\d+))$/i);
+      if(t&&t[1]){s=t[1];cantidad=t[2]||t[3]||t[4];}
+    }
   }
   s=cap(s);
   return s?(nota?{nombre:s,cantidad,nota}:{nombre:s,cantidad}):null;
 }
 function trocearTexto(t){
   const sinUn=Object.keys(NUM).filter(k=>!['un','una','uno','media','medio'].includes(k)).join('|');
-  return String(t||'')
-    .split(/[,;\n]+|\s+(?:y|e|también|tambien|además|ademas|luego|después|despues|más|mas)\s+/i)
-    .flatMap(c=>c.split(new RegExp('\\s+(?=(?:\\d+|'+sinUn+')\\s)','i')))
+  return partirComas(t)
+    .flatMap(c=>c.split(/\s+(?:y|e|también|tambien|además|ademas|luego|después|despues|más|mas)\s+(?![^(]*\))/i))
+    .flatMap(c=>c.split(new RegExp('\\s+(?=(?:\\d+(?:[.,]\\d+)?(?:\\s*(?:'+UNID+'))?|'+sinUn+')\\s)(?!\\S+\\s*(?:'+UNID+')\\.?\\s*$)(?![^(]*\\))','i')))
     .map(parseLinea).filter(Boolean);
 }
 
@@ -349,7 +374,7 @@ function escribir(metodo,ruta,valor){
 let enviando=false;
 async function vaciarPend(){
   if(enviando||!pend.length||esDemo()||!configurado())return;
-  enviando=true;
+  enviando=true;let recargar=false;
   try{
     while(pend.length){
       const op=pend[0];
@@ -357,16 +382,17 @@ async function vaciarPend(){
       const r=await http(op.m,url,op.m==='DELETE'?null:JSON.stringify(op.v),{'Content-Type':'application/json'});
       if(r.status>=200&&r.status<300){pend.shift();guardarPend();continue;}
       log('Escritura',op.m,op.p,'→',r.status,r.text.slice(0,200));
-      if(r.status===400){pend.shift();guardarPend();continue;}
+      if(r.status===400){pend.shift();guardarPend();aviso('Un cambio no se ha guardado. Revisa la lista.',true);recargar=true;continue;}
       if(r.status===401||r.status===403){if(estadoSync!=='err')aviso('Firebase no deja guardar: revisa las reglas.',true);estadoSync='err';}
       break;
     }
-  }finally{enviando=false;pintarSync();}
+  }finally{enviando=false;if(recargar)conectar();else pintarSync();}
 }
 
 /* ---- Escuchar cambios en directo ---- */
 let estadoSync='off',es=null,primeraCarga=true;
-function idsItems(){const s=new Set();for(const l in D.items)for(const i in D.items[l]||{})s.add(l+'/'+i);return s;}
+// Solo los pendientes: así también avisa de lo que vuelve a la lista desde el carro.
+function idsItems(){const s=new Set();for(const l in D.items)for(const i in D.items[l]||{}){const it=D.items[l][i];if(it&&!it.hecho)s.add(l+'/'+i);}return s;}
 function alRecibir(ev,dataStr){
   if(ev==='keep-alive')return;
   if(ev==='cancel'||ev==='auth_revoked'){estadoSync='err';pintarSync();aviso('Firebase sin permiso: revisa las reglas.',true);log('SSE',ev,dataStr);return;}
@@ -388,7 +414,7 @@ function avisarNuevos(antes){
   const nuevos={};
   for(const l in D.items)for(const i in D.items[l]||{}){
     const it=D.items[l][i];
-    if(!antes.has(l+'/'+i)&&it&&it.por&&it.por!==CFG.nombre)(nuevos[it.por]=nuevos[it.por]||[]).push(it.nombre);
+    if(!antes.has(l+'/'+i)&&it&&!it.hecho&&it.por&&it.por!==CFG.nombre)(nuevos[it.por]=nuevos[it.por]||[]).push(it.nombre);
   }
   const quien=Object.keys(nuevos);
   if(quien.length)aviso(quien.map(q=>`${q} ha añadido: ${nuevos[q].slice(0,5).join(', ')}${nuevos[q].length>5?'…':''}`).join(' · '));
@@ -398,7 +424,7 @@ window.__sseEstado=ok=>{if(estadoSync==='err'&&!ok)return;estadoSync=ok?'on':'of
 window.__sseError=(code,txt)=>{log('Directo HTTP',code,String(txt).slice(0,200));if(code===401||code===403){estadoSync='err';pintarSync();}};
 function conectar(){
   if(esDemo()||!configurado()){pintarSync();return;}
-  estadoSync='off';
+  estadoSync='con';
   const url=BASE()+'.json';
   log('Conectando a',url);
   if(AND){AND.streamStart(url);}
@@ -419,6 +445,7 @@ function pintarSync(){
   else if(!configurado()){t='sin configurar';c='off';}
   else if(estadoSync==='err'){t='error';c='err';}
   else if(estadoSync==='on'){t=pend.length?'⟳ guardando':'● al día';}
+  else if(estadoSync==='con'){t='conectando';c='off';}
   else{t=pend.length?`○ sin conexión (${pend.length})`:'○ sin conexión';c='off';}
   el.textContent=t;el.className='sync '+c;
   if(window.ajustarTitulo)ajustarTitulo();
@@ -461,8 +488,14 @@ function anadir(prods,L){
     const nombre=cap(p.nombre);if(!nombre)continue;
     const k=clave(nombre);
     const sec=SEC[p.seccion]?p.seccion:seccionPara(nombre);
-    const ya=actuales.find(it=>clave(it.nombre)===k);
+    const iguales=actuales.filter(it=>clave(it.nombre)===k),ya=iguales.find(it=>!it.hecho)||iguales[0];
+    if(ya&&upd[ya.id]){ // repetido dentro de lo que se añade ahora: se junta con el anterior
+      if(p.cantidad)upd[ya.id].cantidad=String(p.cantidad);
+      if(p.nota)upd[ya.id].nota=String(p.nota);
+      continue;
+    }
     if(ya){
+      if(ya.hecho){upd[ya.id+'/por']=CFG.nombre||'';upd[ya.id+'/creado']={'.sv':'timestamp'};}
       upd[ya.id+'/hecho']=false;upd[ya.id+'/hechoPor']=null;upd[ya.id+'/cuando']=null;
       if(p.cantidad)upd[ya.id+'/cantidad']=String(p.cantidad);
       if(p.nota)upd[ya.id+'/nota']=String(p.nota);else if(ya.hecho&&ya.nota)upd[ya.id+'/nota']=null;
@@ -482,7 +515,7 @@ function anadir(prods,L){
   return n;
 }
 function anadirTexto(v){
-  const prods=String(v||'').split(/[,;\n]+(?![^(]*\))/).map(parseLinea).filter(Boolean).map(p=>Object.assign(p,{seccion:seccionPara(p.nombre)}));
+  const prods=partirComas(v).map(parseLinea).filter(Boolean).map(p=>Object.assign(p,{seccion:seccionPara(p.nombre)}));
   if(!prods.length)return;
   anadir(prods);
   $('#entrada').value='';pintarSugerencias();
@@ -490,7 +523,10 @@ function anadirTexto(v){
 function alternar(L,id){
   const it=(D.items[L]||{})[id];if(!it)return;
   if(it.hecho)escribir('PATCH',`items/${L}/${id}`,{hecho:false,hechoPor:null,cuando:null});
-  else escribir('PATCH',`items/${L}/${id}`,{hecho:true,hechoPor:CFG.nombre||'',cuando:{'.sv':'timestamp'}});
+  else{
+    escribir('PATCH',`items/${L}/${id}`,{hecho:true,hechoPor:CFG.nombre||'',cuando:{'.sv':'timestamp'}});
+    aviso(it.nombre+' en el carro',false,'Deshacer',()=>{const x=(D.items[L]||{})[id];if(x&&x.hecho)alternar(L,id);});
+  }
 }
 function borrarItems(L,ids,texto){
   const viejos={},upd={};
@@ -598,10 +634,14 @@ function editarItem(L,id){
       const L2=r.querySelector('#eL')?r.querySelector('#eL').value:L;
       const nota=r.querySelector('#eT').value.trim();
       const datos={nombre,cantidad,seccion:sec,nota:nota||null};
+      const k=clave(nombre),k0=clave(it.nombre); // antes de escribir: «it» cambia al guardar
       if(L2!==L){const nuevo=Object.assign(JSON.parse(JSON.stringify(it)),datos);if(!nota)delete nuevo.nota;escribir('PATCH','',{[`items/${L}/${id}`]:null,[`items/${L2}/${id}`]:nuevo});}
       else escribir('PATCH',`items/${L}/${id}`,datos);
-      const k=clave(nombre);
-      escribir('PATCH','habituales/'+k,{nombre,seccion:sec});
+      const h0=D.habituales[k0];
+      const hab={[k+'/nombre']:nombre,[k+'/seccion']:sec};
+      // Nombre corregido: el antiguo sobra en Habituales si solo se usó esta vez.
+      if(k!==k0&&h0&&(h0.veces||0)<=1){hab[k0]=null;hab[k+'/veces']={'.sv':{increment:1}};hab[k+'/ultima']={'.sv':'timestamp'};}
+      escribir('PATCH','habituales',hab);
       cerrar();
     };
   }});
@@ -647,8 +687,10 @@ function opcionesLista(L){
     r.querySelector('#oD').onclick=()=>mover(1);
     r.querySelector('#oB').onclick=()=>{
       if(!confirmar){confirmar=true;pintarModal();return;}
+      const vuelta={['listas/'+L]:JSON.parse(JSON.stringify(D.listas[L]||l))};
+      if(D.items[L])vuelta['items/'+L]=JSON.parse(JSON.stringify(D.items[L]));
       escribir('PATCH','',{['listas/'+L]:null,['items/'+L]:null});
-      cerrar();aviso(`Lista «${l.nombre}» borrada`);
+      cerrar();aviso(`Lista «${l.nombre}» borrada`,false,'Deshacer',()=>{CFG.lista=L;guardarCfg();escribir('PATCH','',vuelta);});
     };
   }};
   abrir(v);
@@ -675,7 +717,7 @@ function abrirHabituales(){
     r.querySelector('#hG').onclick=e=>{
       const b=e.target.closest('[data-k]');if(!b)return;
       const k=b.dataset.k,h=D.habituales[k];if(!h)return;
-      if(quitar){escribir('DELETE','habituales/'+k);return;}
+      if(quitar){const copia=JSON.parse(JSON.stringify(h));escribir('DELETE','habituales/'+k);aviso(`«${h.nombre}» quitado`,false,'Deshacer',()=>escribir('PUT','habituales/'+k,copia));return;}
       const L=listaSel(),ya=pendienteEnLista(L,k);
       if(ya)escribir('DELETE',`items/${L}/${ya.id}`);
       else anadir([{nombre:h.nombre,cantidad:'',seccion:h.seccion}]);
@@ -717,9 +759,9 @@ function sumarProductos(prods){
     const nombre=cap(p0.nombre);if(!nombre)continue;
     const k=clave(nombre);
     const yaRev=REV.prods.find(p=>clave(p.nombre)===k);
-    if(yaRev){if(p0.cantidad&&!yaRev.cantidad)yaRev.cantidad=p0.cantidad;continue;}
+    if(yaRev){if(p0.cantidad&&!yaRev.cantidad)yaRev.cantidad=p0.cantidad;if(p0.nota&&!yaRev.nota)yaRev.nota=String(p0.nota);continue;}
     const ya=!!pendienteEnLista(L,k);
-    REV.prods.push({nombre,cantidad:String(p0.cantidad||''),seccion:seccionPara(nombre,p0.seccion),ok:!ya,ya});
+    REV.prods.push({nombre,cantidad:String(p0.cantidad||''),nota:String(p0.nota||''),seccion:seccionPara(nombre,p0.seccion),ok:!ya,ya});
   }
 }
 function htmlRev(){
@@ -729,7 +771,7 @@ function htmlRev(){
   ${REV.texto?`<div class="dicho">«${esc(REV.texto)}»</div>`:''}
   ${REV.cargando?`<div class="cargando"><span class="spin"></span>${esc(REV.cargando)}</div>`:''}
   ${REV.error?`<p class="err">${esc(REV.error)}</p>${REV.foto?'<div class="botones"><button class="prim" id="rRe">Reintentar</button></div>':''}`:''}
-  <div id="rL">${REV.prods.map((p,i)=>`<div class="rfila ${p.ok?'':'no'}" data-i="${i}"><input type="checkbox" class="rk" ${p.ok?'checked':''}><button class="rs" data-sec="${p.seccion}" aria-label="Sección">${esc((SEC[p.seccion]||SEC.otros).c)}</button><input class="rn" value="${esc(p.nombre)}"><input class="rc" value="${esc(p.cantidad)}" placeholder="cant."></div>${p.ya?'<span class="ya-esta">Ya está en la lista (márcalo si quieres cambiar la cantidad)</span>':''}`).join('')}</div>
+  <div id="rL">${REV.prods.map((p,i)=>`<div class="rfila ${p.ok?'':'no'}" data-i="${i}"><input type="checkbox" class="rk" ${p.ok?'checked':''}><button class="rs" data-sec="${p.seccion}" aria-label="Sección">${esc((SEC[p.seccion]||SEC.otros).c)}</button><input class="rn" value="${esc(p.nombre)}"><input class="rc" value="${esc(p.cantidad)}" placeholder="cant."></div>${p.nota?`<span class="rnota">${esc(p.nota)}</span>`:''}${p.ya?'<span class="ya-esta">Ya está en la lista (márcalo si quieres cambiar la cantidad)</span>':''}`).join('')}</div>
   ${!REV.cargando&&!REV.prods.length&&!REV.error?'<p class="nota">No se ha encontrado nada.</p>':''}
   ${REV.cargando?'':`<div class="botones"><button id="rMas">＋ Otro a mano</button><button id="rVoz">Dictar más</button></div>`}
   <div class="botones"><button id="rNo">Cancelar</button><button class="prim" id="rOk" ${n&&!REV.cargando?'':'disabled'}>Añadir ${n} a «${esc((D.listas[L]||{}).nombre||'')}»</button></div>`;
@@ -760,7 +802,7 @@ function montarRev(r){
 }
 
 /* ============ Gemini: leer letra a mano y ordenar lo dictado ============ */
-const ESQUEMA={type:'OBJECT',properties:{productos:{type:'ARRAY',items:{type:'OBJECT',properties:{nombre:{type:'STRING'},cantidad:{type:'STRING'},seccion:{type:'STRING',enum:SECCIONES.map(s=>s[0])}},required:['nombre','seccion']}}},required:['productos']};
+const ESQUEMA={type:'OBJECT',properties:{productos:{type:'ARRAY',items:{type:'OBJECT',properties:{nombre:{type:'STRING'},cantidad:{type:'STRING'},nota:{type:'STRING'},seccion:{type:'STRING',enum:SECCIONES.map(s=>s[0])}},required:['nombre','seccion']}}},required:['productos']};
 function promptBase(){
   const hab=Object.values(D.habituales).filter(h=>h&&h.nombre).sort((a,b)=>(b.veces||0)-(a.veces||0)).slice(0,80).map(h=>h.nombre).join(', ');
   return `Eres el ayudante de una app de lista de la compra de una familia de Galicia (España). Extrae los productos que hay que comprar.
@@ -768,6 +810,7 @@ Reglas:
 - Un elemento por producto. "nombre": corto, en español, empezando por mayúscula y sin la cantidad (ej.: "Leche", "Papel higiénico", "Pechugas de pollo").
 - Corrige faltas de ortografía y abreviaturas (ej.: "yog. nat" → "Yogures naturales"). Si algo está en gallego, ponlo en español.
 - "cantidad": solo si se indica (ej.: "2", "1 kg", "6 latas", "media docena"). Si no se indica, cadena vacía.
+- "nota": solo una aclaración sobre cuál comprar (ej.: "sin lactosa", "los de coco", "marca Gadis"). El tipo de producto va en el nombre. Si no hay aclaración, cadena vacía.
 - "seccion": una de estas claves: fruta (fruta y verdura), carne, pescado, charcuteria (embutidos y quesos), lacteos (leche, yogures, huevos, mantequilla), pan (pan y bollería), despensa (arroz, pasta, legumbres, conservas, aceite, café, galletas, salsas…), congelados, bebidas, limpieza, higiene (aseo, farmacia, bebé), mascotas, otros.
 ${hab?`- Si un producto es el mismo que alguno de estos que la familia compra a menudo, usa exactamente ese nombre: ${hab}.`:''}
 `;
@@ -865,17 +908,20 @@ function tomarFoto(camara){
 window.__fotoCargando=()=>{REV=null;abrirRevision({cargando:'Preparando…'});};
 window.__foto=(b64,err)=>{
   if(!b64){if(revAbierta()&&REV&&!REV.prods.length){REV=null;cerrar();}if(err)aviso(err,true);return;}
+  if(!REV||!revAbierta())return; // cancelado mientras se preparaba
   leerFoto(b64);
 };
 async function leerFoto(b64){
   if(!revAbierta())REV=null;
   if(REV&&REV.foto===b64)REV.prods=REV.prods.filter(p=>p.ok&&p.nombre);
   abrirRevision({foto:b64,cargando:'Leyendo…',error:''});
+  const esta=REV; // si se cancela, la respuesta que llegue después se ignora
   try{
     const prods=await gemini([{text:promptBase()+'\nLa imagen es una lista de la compra escrita a mano (papel, post-it o pizarra). Ignora lo que esté tachado, fechas, precios y dibujos. Si no ves ninguna lista, devuelve "productos" vacío.'},{inline_data:{mime_type:'image/jpeg',data:b64}}]);
+    if(REV!==esta)return;
     sumarProductos(prods);
     abrirRevision({cargando:''});
-  }catch(e){abrirRevision({cargando:'',error:e.message});}
+  }catch(e){if(REV===esta)abrirRevision({cargando:'',error:e.message});}
 }
 
 /* ---- Voz ---- */
@@ -903,12 +949,14 @@ async function procesarDictado(t,compartido){
   const textoTotal=previo?previo+' · '+t:t;
   if(CFG.gemini){
     abrirRevision({texto:textoTotal,cargando:compartido?'Leyendo…':'Ordenando…',error:''});
+    const esta=REV;
     const instr=compartido
       ?`\nEste texto es un mensaje que alguien ha compartido desde otra app (por ejemplo WhatsApp). Puede llevar saludos, fechas, nombres o frases que no son productos: saca solo los productos que hay que comprar: «${t}»`
       :`\nEste texto es lo que alguien ha dictado en voz alta; puede no tener comas ni puntos, así que sepáralo en productos con sentido: «${t}»`;
     let prods;
     try{prods=await gemini([{text:promptBase()+instr}]);}
     catch(e){log('Gemini falló con el texto, uso el método simple:',e.message);prods=trocearTexto(compartido?limpiarCompartido(t):t);}
+    if(REV!==esta)return;
     sumarProductos(prods);
     abrirRevision({cargando:''});
   }else{
@@ -922,7 +970,7 @@ async function procesarDictado(t,compartido){
 // Sin Gemini: quita la cabecera de WhatsApp («[10/12 9:40] Ana:») y verbos como «compra…» o «trae…».
 function limpiarCompartido(t){
   return String(t||'').replace(/^\s*\[[^\]]{1,40}\]\s*[^:\n]{1,40}:\s*/gm,'')
-    .split(/[,;\n]+/).map(c=>c.replace(/^\s*(?:por favor,?\s+)?(?:compra|comprar|compras|trae|traer|traes|coge|coger|pilla|hace falta|hacen falta|necesitamos|falta|faltan)\s+/i,'')).join(', ');
+    .split('\n').flatMap(partirComas).map(c=>c.replace(/^\s*(?:por favor,?\s+)?(?:compra|comprar|compras|trae|traer|traes|coge|coger|pilla|hace falta|hacen falta|necesitamos|falta|faltan)\s+/i,'')).join('\n');
 }
 function recibirCompartido(){
   let t='';try{t=AND&&AND.textoCompartido?AND.textoCompartido():'';}catch(e){}
@@ -1035,7 +1083,7 @@ function abrirAjustes(){
     if(q('#aComp'))q('#aComp').onclick=compartirCodigo;
     if(q('#aCrear'))q('#aCrear').onclick=()=>{cerrar();pasoCrear();};
     q('#aUnir').onclick=()=>pasoUnir(false);
-    if(q('#aNueva'))q('#aNueva').onclick=()=>pasoCrear();
+    if(q('#aNueva'))q('#aNueva').onclick=pasoCodigoNuevo;
     q('#aProbar').onclick=async()=>{
       CFG.gemini=q('#aK').value.trim();guardarCfg();
       aviso('Probando Gemini…');
@@ -1119,8 +1167,46 @@ function pasoCrear(){
     };
   }});
 }
-function pasoCompartir(){
-  abrir({html:()=>`<h2>Lista creada</h2>
+function pasoCodigoNuevo(){
+  let ocupado=false;
+  const v={id:'codigo',atras:()=>{},html:()=>`<h2>Cambiar a un código nuevo</h2>
+    <p>El otro móvil se quedará en la lista antigua hasta que le envíes el código nuevo.</p>
+    <p class="nota">Quien tenga el código antiguo podrá seguir viendo esa lista si no la borras.</p>
+    <button class="boton prim bloque" data-borrar="1">Cambiar y borrar la antigua</button>
+    <button class="boton bloque" data-borrar="">Cambiar sin borrarla</button>
+    <button class="boton bloque" id="kX">Cancelar</button>`,
+  montar:r=>{
+    r.querySelector('#kX').onclick=()=>{if(!ocupado)cerrar();};
+    r.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{
+      if(ocupado)return;
+      ocupado=v.fijo=true;b.textContent='Cambiando…';
+      const ok=await cambiarCodigo(!!b.dataset.borrar);
+      ocupado=v.fijo=false;
+      if(ok){cerrarTodo();pasoCompartir(true);}else pintarModal();
+    });
+  }};
+  abrir(v);
+}
+// Copia la lista a un código nuevo y solo después, si se pide, borra la antigua.
+async function cambiarCodigo(borrar){
+  await vaciarPend();
+  if(pend.length){aviso('Faltan cambios por guardar. Prueba con conexión.',true);return false;}
+  const json={'Content-Type':'application/json'},vieja=BASE();
+  const lee=await http('GET',vieja+'.json',null,{});
+  let datos=null;try{datos=JSON.parse(lee.text);}catch(e){}
+  if(lee.status!==200||!datos){aviso('No se ha podido cambiar. Prueba con conexión.',true);return false;}
+  const hogar=codigoAleatorio(24);
+  const copia=await http('PUT',CFG.db.replace(/\/+$/,'')+'/hogares/'+hogar+'.json',JSON.stringify(datos),json);
+  if(copia.status!==200){aviso('No se ha podido cambiar. Prueba con conexión.',true);return false;}
+  CFG.hogar=hogar;guardarCfg();D=datos;normalizarD();guardarCache();primeraCarga=true;
+  conectar();render();
+  if(borrar){const x=await http('DELETE',vieja+'.json',null,{});if(x.status!==200)aviso('Código cambiado, pero la lista antigua no se ha borrado.',true);}
+  return true;
+}
+function pasoCompartir(cambiado){
+  abrir({html:()=>cambiado?`<h2>Código cambiado</h2>
+    <p>Envíalo al otro móvil. Allí: <b>Ajustes → Unirme con un código</b>.</p>
+    <div class="botones"><button id="sX">Más tarde</button><button class="prim" id="sC">Enviar</button></div>`:`<h2>Lista creada</h2>
     <p>Ahora envía el código a tu mujer. Ella instala la app, escribe su nombre, pulsa <b>«Tengo un código»</b> y pega el mensaje.</p>
     <div class="botones"><button class="prim" id="sC">Enviar por WhatsApp…</button></div>
     <p class="nota">También puedes enviarlo más tarde desde Ajustes.${CFG.gemini?'':' Para leer fotos de listas en papel, pon la clave de Gemini en Ajustes antes de enviar el código y así le vale también a ella.'}</p>
