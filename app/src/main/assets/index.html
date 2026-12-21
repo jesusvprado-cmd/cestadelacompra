@@ -29,8 +29,8 @@ header{position:sticky;top:0;z-index:5;background:var(--prim);color:var(--sobre)
 .barra{position:sticky;top:var(--alto-cab,6.4rem);z-index:4;display:flex;gap:.45rem;padding:.6rem .7rem;background:var(--fondo)}
 .barra input{flex:1;min-width:0;border:2px solid var(--linea);border-radius:.8rem;padding:.65rem .8rem;background:#fff;outline:none}
 .barra input:focus{border-color:var(--prim)}
-.redondo{flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--prim);color:var(--sobre);font-size:1.3rem;box-shadow:0 2px 5px rgba(0,0,0,.2)}
-.redondo:active{transform:scale(.93)}
+.redondo{flex:none;width:3rem;height:3rem;border-radius:50%;background:#fff;border:2px solid var(--linea);color:var(--acento);font-size:1.3rem}
+.redondo:active{background:var(--claro);transform:scale(.93)}
 .redondo svg{width:1.45rem;height:1.45rem;display:block;margin:auto}
 .campo{flex:1;min-width:0;position:relative;display:flex}
 .barra .campo input{padding-right:3.1rem}
@@ -48,7 +48,7 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .fila1 h1 .ico{width:1.2em;height:1.2em;margin-right:.25rem;vertical-align:-.22em}
 .icono .ico{width:1.45rem;height:1.45rem;display:block;margin:auto}
 .check .ico{width:1.05rem;height:1.05rem}
-.editar .ico{width:1.2rem;height:1.2rem;display:block;margin:auto}
+.editar .ico{width:1rem;height:1rem;display:block;margin:auto}
 .vacio .ico{width:3.2rem;height:3.2rem;color:#cbbfb3}
 .sug .ico,.hab .ico{width:1.05em;height:1.05em;margin-right:.3em;opacity:.8}
 .secs .ico{width:1.15em;height:1.15em;margin-right:.35em}
@@ -62,11 +62,11 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .txt{flex:1;min-width:0;line-height:1.25}
 .nom{font-weight:600;word-break:break-word}
 .cant{display:inline-block;margin-left:.1rem;background:var(--claro);color:var(--acento);border-radius:.5rem;padding:0 .4rem;font-size:.85em;font-weight:700}
-.detalle{display:block;font-size:.85rem;font-style:italic;color:#8a5a00;margin-top:.1rem;word-break:break-word}
+.detalle{display:block;font-size:.85rem;color:var(--gris);margin-top:.1rem;word-break:break-word}
 .hecho .detalle{color:var(--gris)}
 .por{display:block;font-size:.72rem;color:var(--gris);margin-top:.1rem}
 .por.viejo{color:var(--rojo);font-weight:600}
-.editar{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;color:var(--gris);font-size:1.1rem}
+.editar{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;color:#958a80;font-size:1.1rem}
 .editar:active{background:var(--linea)}
 .hecho .check{background:var(--hoja);border-color:var(--hoja)}
 .hecho .nom{text-decoration:line-through;color:var(--gris);font-weight:400}
@@ -93,6 +93,11 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .botones button.prim,.boton.prim{background:var(--prim);color:var(--sobre)}
 .botones button.peligro{background:#fdecea;color:var(--rojo)}
 .botones button:disabled{opacity:.45}
+.filas{border:1px solid var(--linea);border-radius:.8rem;overflow:hidden;margin-top:.4rem}
+.filas button{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:48px;padding:.6rem .8rem;text-align:left;border-top:1px solid var(--linea)}
+.filas button:first-child{border-top:0}
+.filas button:active{background:var(--claro)}
+.filas .fl{color:var(--gris);flex:none}
 .bloque{display:block;width:100%;margin-top:.55rem}
 .secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.3rem,1fr));gap:.35rem}
 .secs button{background:var(--suave);border-radius:.6rem;padding:.5rem .4rem;font-size:.82rem;text-align:left}
@@ -111,7 +116,7 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .hoja .rfila .rc{width:5.2rem;flex:none}
 .rfila.no{opacity:.5}
 .ya-esta{display:block;font-size:.7rem;color:var(--acento);margin:-.2rem 0 .2rem 2rem}
-.rnota{display:block;font-size:.8rem;font-style:italic;color:#8a5a00;margin:-.1rem 0 .3rem 2.9rem;word-break:break-word}
+.rnota{display:block;font-size:.8rem;color:var(--gris);margin:-.1rem 0 .3rem 2.9rem;word-break:break-word}
 .mini{display:block;max-width:100%;max-height:11rem;margin:0 auto .6rem;border-radius:.6rem}
 .dicho{background:var(--claro);border-radius:.6rem;padding:.5rem .7rem;font-size:.9rem;margin:.2rem 0 .6rem}
 .cargando{display:flex;align-items:center;gap:.6rem;padding:1rem .2rem;color:var(--gris)}
@@ -1134,6 +1139,7 @@ function unirse(o){
 const urlValida=u=>/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(u)||/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(u);
 function pegarDe(inp){if(AND){const t=AND.pegar();if(t)inp.value=t;}else if(navigator.clipboard)navigator.clipboard.readText().then(t=>inp.value=t).catch(()=>{});}
 
+const fila=(id,t)=>`<button id="${id}">${t}${FL.der}</button>`;
 function abrirAjustes(){
   const v={html:()=>`<h2>Ajustes</h2>
     <label>Tu nombre</label><input id="aN" value="${esc(CFG.nombre)}">
@@ -1143,11 +1149,10 @@ function abrirAjustes(){
     <div class="opciones3">${[[true,'Sí'],[false,'No']].map(([k,t])=>`<button data-pant="${k}" class="${(CFG.pantalla!==false)===k?'sel':''}">${t}</button>`).join('')}</div>
     <h3>Compartir la lista</h3>
     ${esDemo()?'<p class="nota">Modo prueba: solo en este móvil.</p><button class="boton prim bloque" id="aCrear">Crear la lista de casa</button>':
-      configurado()?'<button class="boton bloque" id="aComp">Enviar el código</button>':''}
-    <button class="boton bloque" id="aUnir">Unirme con un código</button>
+      ''}
+    <div class="filas">${configurado()&&!esDemo()?fila('aComp','Enviar el código'):''}${fila('aUnir','Unirme con un código')}</div>
     <h3>Versión ${esc(AND&&AND.version?AND.version():VERSION_WEB)}</h3>
-    <button class="boton bloque" id="aAct">Buscar actualizaciones</button>
-    <button class="boton bloque" id="aAv">Avanzado</button>
+    <div class="filas">${fila('aAct','Buscar actualizaciones')}${fila('aAv','Avanzado')}</div>
     <div class="botones"><button class="prim" id="aX">Hecho</button></div>`,
   montar:r=>{
     const q=s=>r.querySelector(s);
@@ -1171,9 +1176,9 @@ function abrirAvanzado(){
     <div class="botones"><button id="aProbar">Probar</button></div>
     <h3>Firebase</h3>
     <label>Dirección</label><input id="aDb" value="${esc(esDemo()?'':CFG.db)}" placeholder="https://…firebasedatabase.app" inputmode="url">
-    ${configurado()&&!esDemo()?'<button class="boton bloque" id="aNueva">Cambiar a un código nuevo</button>':''}
+    ${configurado()&&!esDemo()?`<div class="filas">${fila('aNueva','Cambiar a un código nuevo')}</div>`:''}
     <h3>Si algo falla</h3>
-    <button class="boton bloque" id="aReg">Registro de pruebas</button>
+    <div class="filas">${fila('aReg','Registro de pruebas')}</div>
     <div class="botones"><button class="prim" id="vX">Hecho</button></div>`,
   montar:r=>{
     const q=s=>r.querySelector(s);
