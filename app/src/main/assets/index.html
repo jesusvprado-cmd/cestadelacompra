@@ -9,7 +9,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:19px}
 html.letra-normal{font-size:16px}html.letra-muy{font-size:22px}
-body{margin:0;font-family:system-ui,Roboto,"Segoe UI",sans-serif;background:var(--fondo);color:var(--texto);-webkit-user-select:none;user-select:none;padding-bottom:6rem}
+body{margin:0;font-family:system-ui,Roboto,"Segoe UI",sans-serif;background:var(--fondo);color:var(--texto);-webkit-user-select:none;user-select:none;padding-bottom:5rem}
 input,select,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 header{position:sticky;top:0;z-index:5;background:var(--prim);color:var(--sobre);box-shadow:0 2px 6px rgba(0,0,0,.18)}
@@ -23,6 +23,7 @@ header{position:sticky;top:0;z-index:5;background:var(--prim);color:var(--sobre)
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;background:rgba(255,255,255,.3);color:var(--sobre);font-weight:600;border-radius:2rem;padding:.42rem .9rem;font-size:.92rem;white-space:nowrap}
 .chip b{display:inline-block;min-width:1.35em;margin-left:.3em;padding:0 .35em;border-radius:1em;background:rgba(0,0,0,.12);font-size:.8em}
+.chip .ico{width:1em;height:1em;margin-left:.45em;opacity:.7}
 .chip.sel{background:#fff;color:var(--sobre);font-weight:700}
 .chip.sel b{background:var(--prim);color:var(--sobre)}
 .barra{position:sticky;top:var(--alto-cab,6.4rem);z-index:4;display:flex;gap:.45rem;padding:.6rem .7rem;background:var(--fondo)}
@@ -31,7 +32,11 @@ header{position:sticky;top:0;z-index:5;background:var(--prim);color:var(--sobre)
 .redondo{flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--prim);color:var(--sobre);font-size:1.3rem;box-shadow:0 2px 5px rgba(0,0,0,.2)}
 .redondo:active{transform:scale(.93)}
 .redondo svg{width:1.45rem;height:1.45rem;display:block;margin:auto}
-.redondo.escuchando{background:var(--rojo);color:#fff;animation:latido 1s infinite}
+.campo{flex:1;min-width:0;position:relative;display:flex}
+.barra .campo input{padding-right:3.1rem}
+.mic{position:absolute;right:.15rem;top:0;bottom:0;width:2.8rem;color:var(--acento)}
+.mic svg{width:1.45rem;height:1.45rem;display:block;margin:auto}
+.mic.escuchando{background:var(--rojo);color:#fff;border-radius:.7rem;animation:latido 1s infinite}
 @keyframes latido{50%{box-shadow:0 0 0 .5rem rgba(198,40,40,.25)}}
 .sugerencias{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .7rem}
 .sugerencias:empty{display:none}
@@ -42,7 +47,6 @@ main{padding:.2rem .7rem 1rem}
 svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .fila1 h1 .ico{width:1.2em;height:1.2em;margin-right:.25rem;vertical-align:-.22em}
 .icono .ico{width:1.45rem;height:1.45rem;display:block;margin:auto}
-.flotante .ico{margin-right:.35rem}
 .check .ico{width:1.05rem;height:1.05rem}
 .editar .ico{width:1.2rem;height:1.2rem;display:block;margin:auto}
 .vacio .ico{width:3.2rem;height:3.2rem;color:#cbbfb3}
@@ -50,13 +54,14 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .secs .ico{width:1.15em;height:1.15em;margin-right:.35em}
 .orden .ico{width:1.15em;height:1.15em;margin-right:.4em;color:var(--acento)}
 .grupo{background:var(--tarjeta);border-radius:.9rem;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden}
-.item{display:flex;align-items:center;gap:.7rem;padding:.55rem .4rem .55rem .8rem;min-height:3.3rem;border-top:1px solid var(--linea)}
+.item{display:flex;align-items:center;gap:.7rem;padding:.4rem .4rem .4rem .8rem;min-height:3.1rem;border-top:1px solid var(--linea)}
 .item:first-child{border-top:0}
+.toca{flex:1;min-width:0;display:flex;align-items:center;gap:.7rem;outline-offset:3px}
 .item:active{background:var(--claro)}
 .check{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;border:2.5px solid #cbbfb3;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff}
 .txt{flex:1;min-width:0;line-height:1.25}
 .nom{font-weight:600;word-break:break-word}
-.cant{display:inline-block;margin-left:.35rem;background:var(--claro);color:var(--acento);border-radius:.5rem;padding:0 .4rem;font-size:.85em;font-weight:700}
+.cant{display:inline-block;margin-left:.1rem;background:var(--claro);color:var(--acento);border-radius:.5rem;padding:0 .4rem;font-size:.85em;font-weight:700}
 .detalle{display:block;font-size:.85rem;font-style:italic;color:#8a5a00;margin-top:.1rem;word-break:break-word}
 .hecho .detalle{color:var(--gris)}
 .por{display:block;font-size:.72rem;color:var(--gris);margin-top:.1rem}
@@ -71,8 +76,6 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .carro-cab button.vaciar{background:#fff;border:1px solid var(--linea);border-radius:2rem;padding:.35rem .8rem;font-size:.85rem;color:var(--rojo)}
 .vacio{text-align:center;color:var(--gris);padding:2.5rem 1rem}
 .vacio div{line-height:1}
-.flotante{position:fixed;right:1rem;bottom:1.1rem;z-index:6;background:var(--prim);color:var(--sobre);border-radius:2rem;padding:.8rem 1.15rem;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.flotante:active{transform:scale(.96)}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .modal.oculto{display:none}
 .hoja{background:#fff;width:100%;max-width:40rem;max-height:92vh;overflow-y:auto;border-radius:1.2rem 1.2rem 0 0;padding:1.1rem 1rem 1.4rem;animation:sube .18s ease-out}
@@ -94,10 +97,10 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.3rem,1fr));gap:.35rem}
 .secs button{background:var(--suave);border-radius:.6rem;padding:.5rem .4rem;font-size:.82rem;text-align:left}
 .secs button.sel{background:var(--prim);color:var(--sobre);font-weight:600}
+.elegida{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:2px solid var(--linea);border-radius:.7rem;padding:.6rem .7rem;text-align:left}
 .hgrid{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
 .hab{min-height:44px;background:var(--suave);border-radius:2rem;padding:.5rem .85rem;font-size:.92rem}
 .hab.ya{background:var(--hoja);color:#fff}
-.hab.borrar{background:#fdecea;color:var(--rojo)}
 .horden{display:flex;justify-content:flex-end;gap:.3rem;margin-top:.55rem;font-size:.85rem}
 .horden button{min-height:40px;background:none;border:1px solid #e0d7cd;border-radius:2rem;padding:.25rem .9rem;color:var(--gris)}
 .horden button.sel{background:var(--prim);border-color:var(--prim);color:var(--sobre);font-weight:600}
@@ -126,7 +129,7 @@ pre.registro{font-size:.62rem;white-space:pre-wrap;word-break:break-all;backgrou
 .act .t{flex:1;min-width:0;line-height:1.3}.act .t b{display:block}.act .t span{font-size:.8rem;color:var(--gris)}
 .act button{flex:none;background:var(--prim);color:var(--sobre);border-radius:2rem;padding:.55rem .95rem;font-weight:700;font-size:.9rem}
 .act .barra-prog{height:.35rem;background:var(--linea);border-radius:1rem;margin-top:.35rem;overflow:hidden}.act .barra-prog i{display:block;height:100%;background:var(--prim);transition:width .2s}
-.toast{position:fixed;left:50%;bottom:5.6rem;transform:translateX(-50%);z-index:30;background:#2b241e;color:#fff;border-radius:.8rem;padding:.75rem 1.1rem;font-size:.9rem;line-height:1.35;display:flex;gap:1rem;align-items:center;justify-content:space-between;width:max-content;max-width:calc(100vw - 2rem);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:30;background:#2b241e;color:#fff;border-radius:.8rem;padding:.75rem 1.1rem;font-size:.9rem;line-height:1.35;display:flex;gap:1rem;align-items:center;justify-content:space-between;width:max-content;max-width:calc(100vw - 2rem);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .toast span{flex:1;min-width:0}
 .toast.oculto{display:none}.toast.error{background:var(--rojo)}
 .toast button{flex:none;white-space:nowrap;color:#ffb866;font-weight:700;text-transform:uppercase;font-size:.85rem;padding:.2rem 0}
@@ -142,16 +145,15 @@ pre.registro{font-size:.62rem;white-space:pre-wrap;word-break:break-all;backgrou
   <div id="chips" class="chips"></div>
 </header>
 <div id="barra" class="barra">
-  <input id="entrada" placeholder="Añadir producto…" enterkeyhint="done" autocomplete="off" autocapitalize="sentences">
-  <button id="bVoz" class="redondo" aria-label="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></button>
+  <div class="campo"><input id="entrada" aria-label="Añadir producto" placeholder="Añadir…" enterkeyhint="done" autocomplete="off" autocapitalize="sentences"><button id="bVoz" class="mic" aria-label="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></button></div>
   <button id="bFoto" class="redondo" aria-label="Foto de una lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
+  <button id="bHab" class="redondo" aria-label="Habituales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>
 </div>
 <div id="sugerencias" class="sugerencias"></div>
 <div id="avisoAct"></div>
 <main id="lista"></main>
-<button id="bHab" class="flotante"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>Habituales</button>
-<div id="modal" class="modal oculto"><div class="hoja" id="hoja"></div></div>
-<div id="toast" class="toast oculto"></div>
+<div id="modal" class="modal oculto"><div class="hoja" id="hoja" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast oculto" role="status" aria-live="polite"></div>
 <input id="fichero" type="file" accept="image/*" style="display:none">
 
 <script>
@@ -184,7 +186,7 @@ function log(...a){
 
 /* ============ Secciones del súper ============ */
 const SECCIONES=[['fruta','','Fruta y verdura'],['carne','','Carne'],['pescado','','Pescado'],['charcuteria','','Charcutería y quesos'],['lacteos','','Lácteos y huevos'],['pan','','Pan y bollería'],['despensa','','Despensa'],['congelados','','Congelados'],['bebidas','','Bebidas'],['limpieza','','Limpieza'],['higiene','','Higiene y farmacia'],['mascotas','','Mascotas'],['otros','','Otros']];
-const FL=Object.fromEntries([['arriba','M6 15l6-6 6 6'],['abajo','M6 9l6 6 6-6'],['der','M9 6l6 6-6 6']].map(([k,d])=>[k,`<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`]));
+const FL=Object.fromEntries([['arriba','M6 15l6-6 6 6'],['abajo','M6 9l6 6 6-6'],['der','M9 6l6 6-6 6'],['izq','M15 6l-6 6 6 6']].map(([k,d])=>[k,`<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`]));
 const ICONOS={
 fruta:'<path d="M12 8c-1.6-1.4-5.6-1.8-6.9 1.5-1.3 3.4.6 9.1 3.5 10.6 1.4.7 2.2-.2 3.4-.2s2 .9 3.4.2c2.9-1.5 4.8-7.2 3.5-10.6C17.6 6.2 13.6 6.6 12 8z"/><path d="M12 8c0-2.2.9-3.7 2.8-4.3"/>',
 carne:'<path d="M13.5 3.5c3.6-1 7.3 2.6 6.4 6.3-.8 3.2-4.3 5.6-7.4 5.2L9 18.5"/><path d="M13.5 3.5c-3.1.9-5.4 4.4-5 7.4L5 14.5"/><path d="M5 14.5a1.8 1.8 0 1 0-1.1 3.4 1.8 1.8 0 1 0 3.4 1.1L9 18.5"/>',
@@ -213,6 +215,17 @@ const SEC={};SECCIONES.forEach(s=>SEC[s[0]]={id:s[0],e:ico(s[0]),n:s[2],c:CORTO[
 
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const clave=s=>norm(s).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60)||'x';
+// «Tomate» y «Tomates», «Nuez» y «Nueces» son lo mismo: se compara sin el plural.
+const raices=new Map();
+function raiz(s){
+  s=String(s||'');let x=raices.get(s);
+  if(x===undefined){
+    x=clave(s).split('_').map(p=>p.replace(/^(.{3,}?)(?:es|s|e)$/,'$1').replace(/z$/,'c')).join('_');
+    if(raices.size>5000)raices.clear();
+    raices.set(s,x);
+  }
+  return x;
+}
 const cap=s=>{s=String(s||'').trim().replace(/\s+/g,' ');return s?s[0].toUpperCase()+s.slice(1):s;};
 
 const DIC={
@@ -250,8 +263,20 @@ function buscarEnDic(n){
   }
   return sec;
 }
+function claveHabitual(nombre){
+  const k=clave(nombre);if(D.habituales[k])return k;
+  const z=raiz(nombre);
+  return Object.keys(D.habituales).find(x=>D.habituales[x]&&D.habituales[x].nombre&&raiz(D.habituales[x].nombre)===z)||k;
+}
+// Cambia el nombre de un habitual; si el nuevo ya existía, se juntan.
+function renombrarHabitual(k0,nombre,seccion){
+  const k=clave(nombre),a=D.habituales[k0]||{},b=k!==k0&&D.habituales[k]||{};
+  const upd={[k]:{nombre,seccion,veces:(a.veces||0)+(b.veces||0),ultima:Math.max(a.ultima||0,b.ultima||0)}};
+  if(k!==k0)upd[k0]=null;
+  escribir('PATCH','habituales',upd);
+}
 function seccionPara(nombre,propuesta){
-  const h=D.habituales[clave(nombre)];
+  const h=D.habituales[claveHabitual(nombre)];
   if(h&&SEC[h.seccion])return h.seccion;
   if(propuesta&&SEC[propuesta])return propuesta;
   return seccionDiccionario(nombre);
@@ -471,13 +496,14 @@ const b64dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='='
 /* ============ Listas y productos ============ */
 function listasOrdenadas(){return Object.keys(D.listas).sort((a,b)=>((D.listas[a].orden||0)-(D.listas[b].orden||0))||String(D.listas[a].nombre).localeCompare(String(D.listas[b].nombre)));}
 function listaSel(){const ids=listasOrdenadas();if(!D.listas[CFG.lista]){CFG.lista=ids[0]||'';}return CFG.lista;}
-function ordenSecciones(){
-  const o=String((D.ajustes&&D.ajustes.orden)||'').split(',').filter(id=>SEC[id]);
+// Cada lista puede tener su orden; si no, vale el general de antes.
+function ordenSecciones(L){
+  const o=String((D.listas[L]&&D.listas[L].secciones)||(D.ajustes&&D.ajustes.orden)||'').split(',').filter(id=>SEC[id]);
   for(const s of SECCIONES)if(!o.includes(s[0]))o.push(s[0]);
   return o;
 }
 function itemsDe(L){return Object.entries(D.items[L]||{}).filter(([,it])=>it&&it.nombre).map(([id,it])=>Object.assign({id},it));}
-function pendienteEnLista(L,k){return itemsDe(L).find(it=>!it.hecho&&clave(it.nombre)===k);}
+function pendienteEnLista(L,k){return itemsDe(L).find(it=>!it.hecho&&raiz(it.nombre)===raiz(k));}
 
 function anadir(prods,L){
   L=L||listaSel();
@@ -486,9 +512,9 @@ function anadir(prods,L){
   const actuales=itemsDe(L);
   for(const p of prods){
     const nombre=cap(p.nombre);if(!nombre)continue;
-    const k=clave(nombre);
+    const k=claveHabitual(nombre),z=raiz(nombre);
     const sec=SEC[p.seccion]?p.seccion:seccionPara(nombre);
-    const iguales=actuales.filter(it=>clave(it.nombre)===k),ya=iguales.find(it=>!it.hecho)||iguales[0];
+    const iguales=actuales.filter(it=>raiz(it.nombre)===z),ya=iguales.find(it=>!it.hecho)||iguales[0];
     if(ya&&upd[ya.id]){ // repetido dentro de lo que se añade ahora: se junta con el anterior
       if(p.cantidad)upd[ya.id].cantidad=String(p.cantidad);
       if(p.nota)upd[ya.id].nota=String(p.nota);
@@ -506,7 +532,8 @@ function anadir(prods,L){
       if(p.nota)upd[id].nota=String(p.nota);
       actuales.push(Object.assign({id},upd[id]));
     }
-    hab[k+'/nombre']=nombre;hab[k+'/seccion']=sec;hab[k+'/veces']={'.sv':{increment:1}};hab[k+'/ultima']={'.sv':'timestamp'};
+    if(k===clave(nombre))hab[k+'/nombre']=nombre;
+    hab[k+'/seccion']=sec;hab[k+'/veces']={'.sv':{increment:1}};hab[k+'/ultima']={'.sv':'timestamp'};
     n++;
   }
   if(!n)return 0;
@@ -514,10 +541,17 @@ function anadir(prods,L){
   escribir('PATCH','habituales',hab);
   return n;
 }
+// Añade y dice qué ha pasado, porque el producto puede quedar fuera de la vista.
+function anadirAvisando(prods){
+  const L=listaSel(),ya=prods.map(p=>pendienteEnLista(L,clave(p.nombre))).filter(Boolean),nuevos=prods.filter(p=>!pendienteEnLista(L,clave(p.nombre)));
+  if(!anadir(prods))return;
+  const di=(uno,varios,ps)=>!ps.length?'':ps.length===1?`${uno}: ${cap(ps[0].nombre)}`:`${varios}: ${ps.length}`;
+  aviso([di('Añadido','Añadidos',nuevos),di('Ya estaba','Ya estaban',ya)].filter(Boolean).join(' · '));
+}
 function anadirTexto(v){
   const prods=partirComas(v).map(parseLinea).filter(Boolean).map(p=>Object.assign(p,{seccion:seccionPara(p.nombre)}));
   if(!prods.length)return;
-  anadir(prods);
+  anadirAvisando(prods);
   $('#entrada').value='';pintarSugerencias();
 }
 function alternar(L,id){
@@ -545,7 +579,7 @@ function render(){
   const ids=listasOrdenadas();
   $('#chips').innerHTML=ids.map(id=>{
     const n=itemsDe(id).filter(it=>!it.hecho).length;
-    return `<button class="chip ${id===L?'sel':''}" data-l="${esc(id)}">${esc(D.listas[id].nombre)}<b>${n}</b></button>`;
+    return `<button class="chip ${id===L?'sel':''}" data-l="${esc(id)}">${esc(D.listas[id].nombre)}<b>${n}</b>${id===L?ico('lapiz'):''}</button>`;
   }).join('')+`<button class="chip" data-accion="nuevaLista">＋ Lista</button>`;
   ajustarTitulo();
   document.documentElement.style.setProperty('--alto-cab',$('#cab').offsetHeight+'px');
@@ -557,7 +591,7 @@ function render(){
   let h='';
   if(!pend.length&&!hechos.length)h+=`<div class="vacio"><div>${ico('cesta')}</div><p>Lista vacía</p></div>`;
   else if(!pend.length)h+=`<div class="vacio"><div>${ico('check')}</div><p>Todo comprado</p></div>`;
-  for(const s of ordenSecciones()){
+  for(const s of ordenSecciones(L)){
     const g=pend.filter(it=>(SEC[it.seccion]?it.seccion:'otros')===s).sort((a,b)=>norm(a.nombre).localeCompare(norm(b.nombre)));
     if(!g.length)continue;
     h+=`<div class="seccion"><span>${SEC[s].e}</span>${esc(SEC[s].n)}</div><div class="grupo">${g.map(filaItem).join('')}</div>`;
@@ -568,24 +602,20 @@ function render(){
   }
   main.innerHTML=h;
 }
+const quienEs=n=>n===CFG.nombre?'Tú':n;
 function filaItem(it){
-  const partes=[];
-  if(it.por)partes.push(`Añadido por ${it.por===CFG.nombre?'ti':it.por}`);else if(it.creado)partes.push('Añadido');
-  if(it.creado)partes.push(fechaCorta(it.creado));
   const dias=diasDesde(it.creado),viejo=!it.hecho&&it.creado&&dias>7;
-  if(viejo)partes.push(`hace ${dias} días`);
-  let quien=partes.join(' · ');
-  if(it.hecho)quien=`Cogido${it.hechoPor?' por '+(it.hechoPor===CFG.nombre?'ti':it.hechoPor):''} ${haceCuanto(it.cuando)}`;
-  return `<div class="item ${it.hecho?'hecho':''}" data-id="${esc(it.id)}"><span class="check">${it.hecho?ico('check'):''}</span><span class="txt"><span class="nom">${esc(it.nombre)}</span>${it.cantidad?`<span class="cant">${esc(it.cantidad)}</span>`:''}${it.nota?`<span class="detalle">${esc(it.nota)}</span>`:''}${quien?`<span class="por${viejo?' viejo':''}">${esc(quien)}</span>`:''}</span><button class="editar" data-editar="${esc(it.id)}" aria-label="Editar">${ico('lapiz')}</button></div>`;
+  const quien=(it.hecho?[it.hechoPor&&quienEs(it.hechoPor),haceCuanto(it.cuando)]:[it.por&&quienEs(it.por),viejo?`hace ${dias} días`:fechaCorta(it.creado)]).filter(Boolean).join(' · ');
+  return `<div class="item ${it.hecho?'hecho':''}" data-id="${esc(it.id)}"><div class="toca" role="checkbox" tabindex="0" aria-checked="${!!it.hecho}"><span class="check">${it.hecho?ico('check'):''}</span><span class="txt"><span class="nom">${esc(it.nombre)}</span>${it.cantidad?` <span class="cant">${esc(it.cantidad)}</span>`:''}${it.nota?` <span class="detalle">${esc(it.nota)}</span>`:''}${quien?` <span class="por${viejo?' viejo':''}">${esc(quien)}</span>`:''}</span></div><button class="editar" data-editar="${esc(it.id)}" aria-label="Editar ${esc(it.nombre)}">${ico('lapiz')}</button></div>`;
 }
 function pintarSugerencias(){
   const q=norm($('#entrada').value.trim());
   const cont=$('#sugerencias');
   if(q.length<2||/[,;]/.test(q)){cont.innerHTML='';return;}
   const L=listaSel();
-  const hs=Object.values(D.habituales).filter(h=>h&&h.nombre&&norm(h.nombre).includes(q)&&!pendienteEnLista(L,clave(h.nombre)))
-    .sort((a,b)=>(norm(b.nombre).startsWith(q)-norm(a.nombre).startsWith(q))||((b.veces||0)-(a.veces||0))).slice(0,6);
-  cont.innerHTML=hs.map(h=>`<button class="sug" data-k="${esc(clave(h.nombre))}">${(SEC[h.seccion]||SEC.otros).e}${esc(h.nombre)}</button>`).join('');
+  const hs=Object.entries(D.habituales).filter(([,h])=>h&&h.nombre&&norm(h.nombre).includes(q)&&!pendienteEnLista(L,clave(h.nombre)))
+    .sort(([,a],[,b])=>(norm(b.nombre).startsWith(q)-norm(a.nombre).startsWith(q))||((b.veces||0)-(a.veces||0))).slice(0,6);
+  cont.innerHTML=hs.map(([k,h])=>`<button class="sug" data-k="${esc(k)}">${(SEC[h.seccion]||SEC.otros).e}${esc(h.nombre)}</button>`).join('');
 }
 function aplicarLetra(){const r=document.documentElement;r.classList.remove('letra-normal','letra-muy');if(CFG.letra==='normal')r.classList.add('letra-normal');if(CFG.letra==='muy')r.classList.add('letra-muy');}
 
@@ -600,6 +630,9 @@ function pintarModal(){
   const v=pila[pila.length-1];
   m.classList.remove('oculto');
   $('#hoja').innerHTML=v.html();
+  // Une cada etiqueta con su campo y da título a la ventana para el lector de pantalla.
+  $('#hoja').querySelectorAll('label').forEach(l=>{const c=l.nextElementSibling;if(c&&c.id&&/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName))l.htmlFor=c.id;});
+  const h=$('#hoja').querySelector('h2');if(h)$('#hoja').setAttribute('aria-label',h.textContent);
   if(v.montar)v.montar($('#hoja'));
 }
 function refrescarModal(){const v=pila[pila.length-1];if(v&&v.actualizar)v.actualizar();}
@@ -620,12 +653,18 @@ function editarItem(L,id){
     <label>Producto</label><input id="eN" value="${esc(it.nombre)}">
     <label>Cantidad</label><input id="eC" value="${esc(it.cantidad||'')}" placeholder="Ej.: 2 · 1 kg · 6 latas">
     <label>Nota</label><input id="eT" value="${esc(it.nota||'')}" placeholder="Ej.: los de coco, no los naturales">
-    <label>Sección</label>${htmlSecciones(sec)}
+    <label>Sección</label><div id="eS"></div>
     ${listasOrdenadas().length>1?`<label>Lista</label><select id="eL">${listasOrdenadas().map(x=>`<option value="${esc(x)}" ${x===L?'selected':''}>${esc(D.listas[x].nombre)}</option>`).join('')}</select>`:''}
     <p class="nota">${it.por?'Añadido por '+esc(it.por)+' ':''}${esc(haceCuanto(it.creado))}</p>
     <div class="botones"><button class="peligro" id="eB">Borrar</button><button id="eX">Cancelar</button><button class="prim" id="eG">Guardar</button></div>`,
   montar:r=>{
-    montarSecciones(r,s=>sec=s);
+    const pintarSec=abierta=>{
+      const c=r.querySelector('#eS');
+      if(abierta){c.innerHTML=htmlSecciones(sec);montarSecciones(c,s=>{sec=s;pintarSec(false);});return;}
+      c.innerHTML=`<button class="elegida" aria-label="Sección: ${esc(SEC[sec].n)}. Cambiar"><span>${SEC[sec].e} ${esc(SEC[sec].n)}</span>${FL.abajo}</button>`;
+      c.firstChild.onclick=()=>pintarSec(true);
+    };
+    pintarSec(false);
     r.querySelector('#eX').onclick=cerrar;
     r.querySelector('#eB').onclick=()=>{cerrar();borrarItems(L,[id],`«${it.nombre}» borrado`);};
     r.querySelector('#eG').onclick=()=>{
@@ -638,10 +677,9 @@ function editarItem(L,id){
       if(L2!==L){const nuevo=Object.assign(JSON.parse(JSON.stringify(it)),datos);if(!nota)delete nuevo.nota;escribir('PATCH','',{[`items/${L}/${id}`]:null,[`items/${L2}/${id}`]:nuevo});}
       else escribir('PATCH',`items/${L}/${id}`,datos);
       const h0=D.habituales[k0];
-      const hab={[k+'/nombre']:nombre,[k+'/seccion']:sec};
-      // Nombre corregido: el antiguo sobra en Habituales si solo se usó esta vez.
-      if(k!==k0&&h0&&(h0.veces||0)<=1){hab[k0]=null;hab[k+'/veces']={'.sv':{increment:1}};hab[k+'/ultima']={'.sv':'timestamp'};}
-      escribir('PATCH','habituales',hab);
+      // Nombre corregido: el antiguo sobra en Habituales si solo se usó esta vez o si solo cambia el plural.
+      if(k!==k0&&h0&&((h0.veces||0)<=1||raiz(k)===raiz(k0)))renombrarHabitual(k0,nombre,sec);
+      else escribir('PATCH','habituales',{[k+'/nombre']:nombre,[k+'/seccion']:sec});
       cerrar();
     };
   }});
@@ -672,7 +710,8 @@ function opcionesLista(L){
   let confirmar=false;
   const v={html:()=>`<h2>Lista «${esc(l.nombre)}»</h2>
     <label>Nombre</label><input id="oN" value="${esc(l.nombre)}">
-    <div class="botones"><button id="oI">◀ Mover a la izquierda</button><button id="oD">Mover a la derecha ▶</button></div>
+    <div class="botones"><button id="oI" aria-label="Mover a la izquierda">${FL.izq} Mover</button><button id="oD" aria-label="Mover a la derecha">Mover ${FL.der}</button></div>
+    <button class="boton bloque" id="oS">Orden de las secciones</button>
     <div class="botones"><button class="peligro" id="oB">${confirmar?`¿Seguro? Se borran sus ${itemsDe(L).length} productos`:'Borrar la lista'}</button></div>
     <div class="botones"><button id="oX">Cancelar</button><button class="prim" id="oG">Guardar</button></div>`,
   montar:r=>{
@@ -683,6 +722,7 @@ function opcionesLista(L){
       [ids[i],ids[j]]=[ids[j],ids[i]];
       const upd={};ids.forEach((x,n)=>upd[x+'/orden']=n+1);escribir('PATCH','listas',upd);
     };
+    r.querySelector('#oS').onclick=()=>ordenarSecciones(L);
     r.querySelector('#oI').onclick=()=>mover(-1);
     r.querySelector('#oD').onclick=()=>mover(1);
     r.querySelector('#oB').onclick=()=>{
@@ -696,19 +736,36 @@ function opcionesLista(L){
   abrir(v);
 }
 
+function ordenarSecciones(L){
+  const v={html:()=>`<h2>Secciones en «${esc((D.listas[L]||{}).nombre||'')}»</h2>
+    ${ordenSecciones(L).map((s,i,a)=>`<div class="orden"><span>${SEC[s].e}${esc(SEC[s].n)}</span><button data-sube="${s}" aria-label="Subir ${esc(SEC[s].n)}" ${i?'':'disabled'}>${FL.arriba}</button><button data-baja="${s}" aria-label="Bajar ${esc(SEC[s].n)}" ${i<a.length-1?'':'disabled'}>${FL.abajo}</button></div>`).join('')}
+    <div class="botones"><button class="prim" id="sX">Hecho</button></div>`,
+  montar:r=>{
+    const mover=(s,d)=>{
+      const o=ordenSecciones(L),i=o.indexOf(s),j=i+d;if(!D.listas[L]||j<0||j>=o.length)return;
+      [o[i],o[j]]=[o[j],o[i]];escribir('PATCH','listas/'+L,{secciones:o.join(',')});
+      const y=$('#hoja').scrollTop;pintarModal();$('#hoja').scrollTop=y;
+    };
+    r.querySelectorAll('[data-sube]').forEach(b=>b.onclick=()=>mover(b.dataset.sube,-1));
+    r.querySelectorAll('[data-baja]').forEach(b=>b.onclick=()=>mover(b.dataset.baja,1));
+    r.querySelector('#sX').onclick=cerrar;
+  }};
+  abrir(v);
+}
+
 /* ---- Habituales ---- */
 function abrirHabituales(){
-  let q='',quitar=false;
+  let q='',editar=false,y=0;
   const v={html:()=>`<h2>Habituales</h2>
-    <input id="hB" placeholder="Buscar…" value="${esc(q)}">
+    <input id="hB" aria-label="Buscar" placeholder="Buscar…" value="${esc(q)}">
     <div class="horden"><button data-o="az" class="${CFG.habOrden!=='usados'?'sel':''}">A-Z</button><button data-o="usados" class="${CFG.habOrden==='usados'?'sel':''}">Más usados</button></div>
     <div id="hG" class="hgrid"></div>
-    <div class="botones"><button id="hQ">${quitar?'Terminar de quitar':'Quitar habituales'}</button><button class="prim" id="hX">Hecho</button></div>`,
+    <div class="botones"><button id="hQ">${editar?'Terminar de editar':'Editar habituales'}</button><button class="prim" id="hX">Hecho</button></div>`,
   montar:r=>{
     const inp=r.querySelector('#hB');
     inp.oninput=()=>{q=inp.value;v.actualizar();};
     r.querySelector('#hX').onclick=cerrar;
-    r.querySelector('#hQ').onclick=()=>{quitar=!quitar;pintarModal();};
+    r.querySelector('#hQ').onclick=()=>{editar=!editar;y=$('#hoja').scrollTop;pintarModal();};
     r.querySelectorAll('.horden [data-o]').forEach(b=>b.onclick=()=>{
       CFG.habOrden=b.dataset.o;guardarCfg();
       r.querySelectorAll('.horden [data-o]').forEach(x=>x.classList.toggle('sel',x===b));
@@ -717,12 +774,13 @@ function abrirHabituales(){
     r.querySelector('#hG').onclick=e=>{
       const b=e.target.closest('[data-k]');if(!b)return;
       const k=b.dataset.k,h=D.habituales[k];if(!h)return;
-      if(quitar){const copia=JSON.parse(JSON.stringify(h));escribir('DELETE','habituales/'+k);aviso(`«${h.nombre}» quitado`,false,'Deshacer',()=>escribir('PUT','habituales/'+k,copia));return;}
-      const L=listaSel(),ya=pendienteEnLista(L,k);
+      if(editar){y=$('#hoja').scrollTop;editarHabitual(k);return;}
+      const L=listaSel(),ya=pendienteEnLista(L,h.nombre);
       if(ya)escribir('DELETE',`items/${L}/${ya.id}`);
       else anadir([{nombre:h.nombre,cantidad:'',seccion:h.seccion}]);
     };
     v.actualizar();
+    if(y){$('#hoja').scrollTop=y;y=0;}
   },
   actualizar:()=>{
     const g=document.querySelector('#hG');if(!g)return;
@@ -730,10 +788,29 @@ function abrirHabituales(){
     const hs=Object.entries(D.habituales).filter(([,h])=>h&&h.nombre&&(!nq||norm(h.nombre).includes(nq)))
       .sort((a,b)=>((b[1].veces||0)-(a[1].veces||0))||norm(a[1].nombre).localeCompare(norm(b[1].nombre),'es')).slice(0,250);
     if(CFG.habOrden!=='usados')hs.sort((a,b)=>norm(a[1].nombre).localeCompare(norm(b[1].nombre),'es'));
-    g.innerHTML=hs.length?hs.map(([k,h])=>`<button class="hab ${quitar?'borrar':(pendienteEnLista(L,k)?'ya':'')}" data-k="${esc(k)}">${quitar?'× ':pendienteEnLista(L,k)?ico('check'):(SEC[h.seccion]||SEC.otros).e}${esc(h.nombre)}</button>`).join('')
+    g.innerHTML=hs.length?hs.map(([k,h])=>`<button class="hab ${!editar&&pendienteEnLista(L,h.nombre)?'ya':''}" data-k="${esc(k)}">${editar?ico('lapiz'):pendienteEnLista(L,h.nombre)?ico('check'):(SEC[h.seccion]||SEC.otros).e}${esc(h.nombre)}</button>`).join('')
       :`<p class="nota">${nq?'Nada con ese nombre.':'Aún no hay habituales.'}</p>`;
   }};
   abrir(v);
+}
+
+function editarHabitual(k){
+  const h=D.habituales[k];if(!h)return;
+  let sec=SEC[h.seccion]?h.seccion:'otros';
+  abrir({html:()=>`<h2>Editar habitual</h2>
+    <label>Nombre</label><input id="bN" value="${esc(h.nombre)}">
+    <label>Sección</label>${htmlSecciones(sec)}
+    <div class="botones"><button class="peligro" id="bB">Quitar</button><button id="bX">Cancelar</button><button class="prim" id="bG">Guardar</button></div>`,
+  montar:r=>{
+    montarSecciones(r,s=>sec=s);
+    r.querySelector('#bX').onclick=cerrar;
+    r.querySelector('#bB').onclick=()=>{
+      const copia=JSON.parse(JSON.stringify(D.habituales[k]||h));
+      escribir('DELETE','habituales/'+k);cerrar();
+      aviso(`«${copia.nombre}» quitado`,false,'Deshacer',()=>escribir('PUT','habituales/'+k,copia));
+    };
+    r.querySelector('#bG').onclick=()=>{const n=cap(r.querySelector('#bN').value);if(!n)return;renombrarHabitual(k,n,sec);cerrar();};
+  }});
 }
 
 /* ---- Revisar lo leído de la foto o lo dictado ---- */
@@ -746,19 +823,31 @@ function leerRevDOM(){
     p.ok=f.querySelector('.rk').checked;p.nombre=f.querySelector('.rn').value;p.cantidad=f.querySelector('.rc').value;p.seccion=f.querySelector('.rs').dataset.sec;
   });
 }
+// Atrás no tira lo leído sin preguntar; «Cancelar» sí, porque es a propósito.
+function salirDeRevision(){
+  leerRevDOM();
+  const n=REV&&!REV.cargando?REV.prods.length:0;
+  if(!n){REV=null;cerrar();return;}
+  abrir({html:()=>`<h2>${n===1?'¿Descartar el producto?':`¿Descartar los ${n} productos?`}</h2>
+    <div class="botones"><button class="peligro" id="dS">Descartar</button><button class="prim" id="dN">Seguir revisando</button></div>`,
+  montar:r=>{
+    r.querySelector('#dN').onclick=cerrar;
+    r.querySelector('#dS').onclick=()=>{REV=null;pila.pop();cerrar();};
+  }});
+}
 function abrirRevision(cambios){
   leerRevDOM();
   if(!REV)REV={prods:[],foto:null,texto:'',cargando:'',error:''};
   Object.assign(REV,cambios||{});
   if(revAbierta()){pintarModal();return;}
-  abrir({id:'rev',fijo:true,atras:()=>{REV=null;cerrar();},html:htmlRev,montar:montarRev});
+  abrir({id:'rev',fijo:true,atras:salirDeRevision,html:htmlRev,montar:montarRev});
 }
 function sumarProductos(prods){
   const L=listaSel();
   for(const p0 of prods){
     const nombre=cap(p0.nombre);if(!nombre)continue;
     const k=clave(nombre);
-    const yaRev=REV.prods.find(p=>clave(p.nombre)===k);
+    const yaRev=REV.prods.find(p=>raiz(p.nombre)===raiz(nombre));
     if(yaRev){if(p0.cantidad&&!yaRev.cantidad)yaRev.cantidad=p0.cantidad;if(p0.nota&&!yaRev.nota)yaRev.nota=String(p0.nota);continue;}
     const ya=!!pendienteEnLista(L,k);
     REV.prods.push({nombre,cantidad:String(p0.cantidad||''),nota:String(p0.nota||''),seccion:seccionPara(nombre,p0.seccion),ok:!ya,ya});
@@ -771,7 +860,7 @@ function htmlRev(){
   ${REV.texto?`<div class="dicho">«${esc(REV.texto)}»</div>`:''}
   ${REV.cargando?`<div class="cargando"><span class="spin"></span>${esc(REV.cargando)}</div>`:''}
   ${REV.error?`<p class="err">${esc(REV.error)}</p>${REV.foto?'<div class="botones"><button class="prim" id="rRe">Reintentar</button></div>':''}`:''}
-  <div id="rL">${REV.prods.map((p,i)=>`<div class="rfila ${p.ok?'':'no'}" data-i="${i}"><input type="checkbox" class="rk" ${p.ok?'checked':''}><button class="rs" data-sec="${p.seccion}" aria-label="Sección">${esc((SEC[p.seccion]||SEC.otros).c)}</button><input class="rn" value="${esc(p.nombre)}"><input class="rc" value="${esc(p.cantidad)}" placeholder="cant."></div>${p.nota?`<span class="rnota">${esc(p.nota)}</span>`:''}${p.ya?'<span class="ya-esta">Ya está en la lista (márcalo si quieres cambiar la cantidad)</span>':''}`).join('')}</div>
+  <div id="rL">${REV.prods.map((p,i)=>`<div class="rfila ${p.ok?'':'no'}" data-i="${i}"><input type="checkbox" class="rk" aria-label="Añadir ${esc(p.nombre)}" ${p.ok?'checked':''}><button class="rs" data-sec="${p.seccion}" aria-label="Sección">${esc((SEC[p.seccion]||SEC.otros).c)}</button><input class="rn" aria-label="Producto" value="${esc(p.nombre)}"><input class="rc" aria-label="Cantidad" value="${esc(p.cantidad)}" placeholder="cant."></div>${p.nota?`<span class="rnota">${esc(p.nota)}</span>`:''}${p.ya?'<span class="ya-esta">Ya está en la lista (márcalo si quieres cambiar la cantidad)</span>':''}`).join('')}</div>
   ${!REV.cargando&&!REV.prods.length&&!REV.error?'<p class="nota">No se ha encontrado nada.</p>':''}
   ${REV.cargando?'':`<div class="botones"><button id="rMas">＋ Otro a mano</button><button id="rVoz">Dictar más</button></div>`}
   <div class="botones"><button id="rNo">Cancelar</button><button class="prim" id="rOk" ${n&&!REV.cargando?'':'disabled'}>Añadir ${n} a «${esc((D.listas[L]||{}).nombre||'')}»</button></div>`;
@@ -833,14 +922,14 @@ async function buscarModelo(excluir){
 function mensajeGemini(r){
   const t=r.text||'';
   if(r.status===0)return 'No hay conexión a internet.';
-  if(/API_KEY_INVALID|API key not valid/i.test(t))return 'La clave de Gemini no es válida. Revísala en Ajustes.';
+  if(/API_KEY_INVALID|API key not valid/i.test(t))return 'La clave de Gemini no es válida. Revísala en Ajustes → Avanzado.';
   if(r.status===403)return 'La clave de Gemini no tiene permiso. Crea una nueva en aistudio.google.com.';
   if(r.status===429)return 'Límite gratuito de Gemini. Prueba en un minuto.';
   if(r.status===400&&/location|region|country/i.test(t))return 'Gemini no está disponible desde aquí con esta clave.';
-  return `Gemini ha fallado (código ${r.status}). Mira el registro en Ajustes.`;
+  return `Gemini ha fallado (código ${r.status}). Mira el registro en Ajustes → Avanzado.`;
 }
 async function gemini(parts){
-  if(!CFG.gemini)throw new Error('Falta la clave de Gemini (Ajustes).');
+  if(!CFG.gemini)throw new Error('Falta la clave de Gemini (Ajustes → Avanzado).');
   const cuerpo=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.1,responseMimeType:'application/json',responseSchema:ESQUEMA}});
   let modelo=CFG.modelo||'gemini-flash-latest';
   const probados=new Set();
@@ -881,8 +970,8 @@ function pedirFoto(){
   if(!CFG.gemini){
     abrir({html:()=>`<h2>Leer una lista en papel</h2>
       <p>Hace falta una clave de Gemini (gratis en <b>aistudio.google.com</b>).</p>
-      <div class="botones"><button id="gX">Ahora no</button><button class="prim" id="gA">Ir a Ajustes</button></div>`,
-      montar:r=>{r.querySelector('#gX').onclick=cerrar;r.querySelector('#gA').onclick=()=>{cerrar();abrirAjustes();};}});
+      <div class="botones"><button id="gX">Ahora no</button><button class="prim" id="gA">Poner la clave</button></div>`,
+      montar:r=>{r.querySelector('#gX').onclick=cerrar;r.querySelector('#gA').onclick=()=>{cerrar();abrirAvanzado();};}});
     return;
   }
   abrir({html:()=>`<h2>Foto de la lista</h2>
@@ -1046,43 +1135,55 @@ function pegarDe(inp){if(AND){const t=AND.pegar();if(t)inp.value=t;}else if(navi
 function abrirAjustes(){
   const v={html:()=>`<h2>Ajustes</h2>
     <label>Tu nombre</label><input id="aN" value="${esc(CFG.nombre)}">
-    <h3>Compartir la lista</h3>
-    ${esDemo()?'<p class="nota">Modo prueba: solo en este móvil.</p><button class="boton prim bloque" id="aCrear">Crear la lista de casa</button>':
-      configurado()?`      <div class="botones"><button class="prim" id="aComp">Enviar el código</button></div>`:''}
-    <button class="boton bloque" id="aUnir">Unirme con un código</button>
-    ${configurado()&&!esDemo()?'<button class="boton bloque" id="aNueva">Cambiar a un código nuevo</button>':''}
-    <label>Dirección de Firebase</label><input id="aDb" value="${esc(esDemo()?'':CFG.db)}" placeholder="https://…firebasedatabase.app" inputmode="url">
-    <h3>Gemini</h3>
-    <label>Clave</label><input id="aK" value="${esc(CFG.gemini)}" placeholder="AIza…" autocomplete="off">
-    <label>Modelo</label><input id="aM" value="${esc(CFG.modelo)}">
-    <div class="botones"><button id="aProbar">Probar</button></div>
     <h3>Tamaño de letra</h3>
     <div class="opciones3">${[['normal','Normal'],['grande','Grande'],['muy','Muy grande']].map(([k,t])=>`<button data-letra="${k}" class="${CFG.letra===k?'sel':''}">${t}</button>`).join('')}</div>
     <h3>Pantalla encendida</h3>
     <div class="opciones3">${[[true,'Sí'],[false,'No']].map(([k,t])=>`<button data-pant="${k}" class="${(CFG.pantalla!==false)===k?'sel':''}">${t}</button>`).join('')}</div>
-    <h3>Orden de las secciones</h3>
-    <div id="aOrden">${ordenSecciones().map((s,i,a)=>`<div class="orden"><span>${SEC[s].e}${esc(SEC[s].n)}</span><button data-sube="${s}" ${i?'':'disabled'}>${FL.arriba}</button><button data-baja="${s}" ${i<a.length-1?'':'disabled'}>${FL.abajo}</button></div>`).join('')}</div>
-    <h3>Actualizaciones</h3>
-    <p class="nota">Versión ${esc(AND&&AND.version?AND.version():VERSION_WEB)}</p>
-    <div class="botones"><button id="aAct">Buscar actualizaciones</button></div>
-    <h3>Si algo falla</h3>
-    <div class="botones"><button id="aReg">Registro de pruebas</button></div>
+    <h3>Compartir la lista</h3>
+    ${esDemo()?'<p class="nota">Modo prueba: solo en este móvil.</p><button class="boton prim bloque" id="aCrear">Crear la lista de casa</button>':
+      configurado()?'<button class="boton bloque" id="aComp">Enviar el código</button>':''}
+    <button class="boton bloque" id="aUnir">Unirme con un código</button>
+    <h3>Versión ${esc(AND&&AND.version?AND.version():VERSION_WEB)}</h3>
+    <button class="boton bloque" id="aAct">Buscar actualizaciones</button>
+    <button class="boton bloque" id="aAv">Avanzado</button>
     <div class="botones"><button class="prim" id="aX">Hecho</button></div>`,
   montar:r=>{
     const q=s=>r.querySelector(s);
     q('#aN').onchange=()=>{CFG.nombre=cap(q('#aN').value);guardarCfg();render();};
+    if(q('#aComp'))q('#aComp').onclick=compartirCodigo;
+    if(q('#aCrear'))q('#aCrear').onclick=()=>{cerrar();pasoCrear();};
+    q('#aUnir').onclick=()=>pasoUnir(false);
+    r.querySelectorAll('[data-pant]').forEach(b=>b.onclick=()=>{CFG.pantalla=b.dataset.pant==='true';guardarCfg();aplicarPantalla();pintarModal();});
+    r.querySelectorAll('[data-letra]').forEach(b=>b.onclick=()=>{CFG.letra=b.dataset.letra;guardarCfg();aplicarLetra();pintarModal();render();});
+    q('#aAct').onclick=()=>{cerrar();comprobarActualizacion(true);};
+    q('#aAv').onclick=abrirAvanzado;
+    q('#aX').onclick=cerrar;
+  }};
+  abrir(v);
+}
+function abrirAvanzado(){
+  abrir({html:()=>`<h2>Avanzado</h2>
+    <h3>Gemini</h3>
+    <label>Clave</label><input id="aK" value="${esc(CFG.gemini)}" placeholder="AIza…" autocomplete="off">
+    <label>Modelo</label><input id="aM" value="${esc(CFG.modelo)}">
+    <div class="botones"><button id="aProbar">Probar</button></div>
+    <h3>Firebase</h3>
+    <label>Dirección</label><input id="aDb" value="${esc(esDemo()?'':CFG.db)}" placeholder="https://…firebasedatabase.app" inputmode="url">
+    ${configurado()&&!esDemo()?'<button class="boton bloque" id="aNueva">Cambiar a un código nuevo</button>':''}
+    <h3>Si algo falla</h3>
+    <button class="boton bloque" id="aReg">Registro de pruebas</button>
+    <div class="botones"><button class="prim" id="vX">Hecho</button></div>`,
+  montar:r=>{
+    const q=s=>r.querySelector(s);
     q('#aK').onchange=()=>{CFG.gemini=q('#aK').value.trim();guardarCfg();};
     q('#aM').onchange=()=>{CFG.modelo=q('#aM').value.trim()||'gemini-flash-latest';guardarCfg();};
     q('#aDb').onchange=()=>{
       const u=q('#aDb').value.trim();
       if(!u||u===CFG.db)return;
       if(!urlValida(u)){aviso('Esa dirección no parece de Firebase Realtime Database',true);return;}
-      if(!CFG.hogar||esDemo()){crearHogar(u);cerrar();return;}
+      if(!CFG.hogar||esDemo()){crearHogar(u);cerrarTodo();return;}
       CFG.db=u;guardarCfg();conectar();aviso('Dirección cambiada');
     };
-    if(q('#aComp'))q('#aComp').onclick=compartirCodigo;
-    if(q('#aCrear'))q('#aCrear').onclick=()=>{cerrar();pasoCrear();};
-    q('#aUnir').onclick=()=>pasoUnir(false);
     if(q('#aNueva'))q('#aNueva').onclick=pasoCodigoNuevo;
     q('#aProbar').onclick=async()=>{
       CFG.gemini=q('#aK').value.trim();guardarCfg();
@@ -1090,16 +1191,9 @@ function abrirAjustes(){
       try{const p=await gemini([{text:promptBase()+'\nTexto dictado: «dos barras de pan y un litro de leche»'}]);aviso('Gemini funciona ('+CFG.modelo+'): '+p.map(x=>x.nombre).join(', '));q('#aM').value=CFG.modelo;}
       catch(e){aviso(e.message,true);}
     };
-    r.querySelectorAll('[data-pant]').forEach(b=>b.onclick=()=>{CFG.pantalla=b.dataset.pant==='true';guardarCfg();aplicarPantalla();pintarModal();});
-    r.querySelectorAll('[data-letra]').forEach(b=>b.onclick=()=>{CFG.letra=b.dataset.letra;guardarCfg();aplicarLetra();pintarModal();render();});
-    const mover=(s,d)=>{const o=ordenSecciones();const i=o.indexOf(s),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];escribir('PUT','ajustes/orden',o.join(','));pintarModal();};
-    r.querySelectorAll('[data-sube]').forEach(b=>b.onclick=()=>mover(b.dataset.sube,-1));
-    r.querySelectorAll('[data-baja]').forEach(b=>b.onclick=()=>mover(b.dataset.baja,1));
     q('#aReg').onclick=abrirRegistro;
-    q('#aAct').onclick=()=>{cerrar();comprobarActualizacion(true);};
-    q('#aX').onclick=cerrar;
-  }};
-  abrir(v);
+    q('#vX').onclick=cerrar;
+  }});
 }
 function abrirRegistro(){
   const texto=()=>[`Versión ${AND&&AND.version?AND.version():VERSION_WEB} · ${navigator.userAgent}`,`Nombre: ${CFG.nombre} · Firebase: ${CFG.db} · casa: ${CFG.hogar?CFG.hogar.slice(0,4)+'…':'-'} · Gemini: ${CFG.gemini?'sí':'no'} (${CFG.modelo})`,`Directo: ${estadoSync} · pendientes: ${pend.length} · listas: ${Object.keys(D.listas).length} · habituales: ${Object.keys(D.habituales).length}`,'---',...REG].join('\n');
@@ -1209,14 +1303,14 @@ function pasoCompartir(cambiado){
     <div class="botones"><button id="sX">Más tarde</button><button class="prim" id="sC">Enviar</button></div>`:`<h2>Lista creada</h2>
     <p>Ahora envía el código a tu mujer. Ella instala la app, escribe su nombre, pulsa <b>«Tengo un código»</b> y pega el mensaje.</p>
     <div class="botones"><button class="prim" id="sC">Enviar por WhatsApp…</button></div>
-    <p class="nota">También puedes enviarlo más tarde desde Ajustes.${CFG.gemini?'':' Para leer fotos de listas en papel, pon la clave de Gemini en Ajustes antes de enviar el código y así le vale también a ella.'}</p>
+    <p class="nota">También puedes enviarlo más tarde desde Ajustes.${CFG.gemini?'':' Para leer fotos de listas en papel, pon la clave de Gemini en Ajustes → Avanzado antes de enviar el código y así le vale también a ella.'}</p>
     <div class="botones"><button id="sX">Hecho</button></div>`,
   montar:r=>{r.querySelector('#sC').onclick=compartirCodigo;r.querySelector('#sX').onclick=cerrar;}});
 }
 function pasoUnir(desdeBienvenida){
   abrir({id:'unir',html:()=>`<h2>Unirme a la lista de casa</h2>
     <p class="nota">Pega aquí el mensaje que te han enviado (el que tiene LISTA-…).</p>
-    <textarea id="uT" placeholder="LISTA-…"></textarea>
+    <textarea id="uT" aria-label="Código" placeholder="LISTA-…"></textarea>
     <div class="botones"><button id="uP">Pegar</button></div>
     ${!desdeBienvenida&&configurado()&&!esDemo()?'<p class="nota">Dejarás de ver la lista actual de este móvil y verás la del código.</p>':''}
     <div class="botones"><button id="uX">Atrás</button><button class="prim" id="uG">Unirme</button></div>`,
@@ -1238,7 +1332,7 @@ function eventos(){
   ent.addEventListener('input',pintarSugerencias);
   $('#sugerencias').addEventListener('click',e=>{
     const b=e.target.closest('[data-k]');if(!b)return;
-    const h=D.habituales[b.dataset.k];if(h)anadir([{nombre:h.nombre,cantidad:'',seccion:h.seccion}]);
+    const h=D.habituales[b.dataset.k];if(h)anadirAvisando([{nombre:h.nombre,cantidad:'',seccion:h.seccion}]);
     ent.value='';pintarSugerencias();ent.focus();
   });
   $('#bVoz').onclick=dictar;
@@ -1264,6 +1358,9 @@ function eventos(){
       return;
     }
     const it=e.target.closest('.item');if(it)alternar(L,it.dataset.id);
+  });
+  $('#lista').addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('toca')){e.preventDefault();alternar(listaSel(),e.target.closest('.item').dataset.id);}
   });
   window.addEventListener('resize',()=>document.documentElement.style.setProperty('--alto-cab',$('#cab').offsetHeight+'px'));
 }
