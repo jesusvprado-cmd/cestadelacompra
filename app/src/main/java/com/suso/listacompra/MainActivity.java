@@ -43,8 +43,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.Locale;
 
 /**
  * Lista de la compra: toda la pantalla está en assets/index.html.
@@ -67,10 +65,28 @@ public class MainActivity extends Activity {
     private volatile boolean instalarAlVolver = false;
     /** Texto que otra app (WhatsApp…) ha compartido con la nuestra y que el JavaScript aún no ha recogido. */
     private volatile String textoCompartido = null;
+    /** Lo que llega antes de que la página esté cargada (la foto, si Android cerró la app mientras tanto) espera aquí. */
+    private final ArrayList<String> enEspera = new ArrayList<>();
+    private boolean paginaLista = false;
+
+    /** Para el trabajo en segundo plano: si la app se está viendo y si la página sigue en memoria. */
+    static volatile boolean visible = false;
+    private static volatile MainActivity viva = null;
+
+    static boolean enMemoria() { return viva != null; }
+
+    /** Pide a la página que envíe lo pendiente. Devuelve false si no está en memoria. */
+    static boolean enviarDesdePantalla() {
+        MainActivity a = viva;
+        if (a == null) return false;
+        a.js("window.vaciarPend&&vaciarPend()");
+        return true;
+    }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        viva = this;
         prefs = getSharedPreferences("lista", MODE_PRIVATE);
         portapapeles = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         getWindow().setStatusBarColor(0xFFFF9000);
@@ -88,6 +104,13 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView v, String url) {
+                paginaLista = true;
+                for (String code : enEspera) v.evaluateJavascript(code, null);
+                enEspera.clear();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 if (url.startsWith("http")) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
@@ -102,6 +125,7 @@ public class MainActivity extends Activity {
         recogerCompartido(getIntent());
 
         Actualizaciones.programar(this);
+        Sincronizar.programar(this);
         pedirPermisoNotificaciones();
     }
 
@@ -132,7 +156,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        js("window.alVolver&&alVolver()");
+        visible = true;
+        Sincronizar.vistoTodo(this);
+        if (paginaLista) js("window.alVolver&&alVolver()");
         if (instalarAlVolver) {
             instalarAlVolver = false;
             lanzarInstalador();
@@ -142,7 +168,28 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        visible = false;
         pararStream();
+        js("window.alPausar&&alPausar()");
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Sincronizar.enviarCuandoHayaRed(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (viva == this) viva = null;
+        pararStream();
+        if (web != null) { // si no, la página seguiría viva y enviaría los cambios por su cuenta
+            WebView w = web;
+            web = null;
+            setContentView(new android.view.View(this));
+            w.destroy();
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -157,64 +204,22 @@ public class MainActivity extends Activity {
     }
 
     private void js(final String code) {
-        ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); });
+        ui.post(() -> {
+            if (web == null) return;
+            if (paginaLista) web.evaluateJavascript(code, null);
+            else enEspera.add(code);
+        });
     }
 
     private static String q(String s) {
         return JSONObject.quote(s == null ? "" : s);
     }
 
-    private static String leer(InputStream is) throws IOException {
-        BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-        StringBuilder sb = new StringBuilder();
-        char[] buf = new char[8192];
-        int n;
-        while ((n = br.read(buf)) > 0) sb.append(buf, 0, n);
-        br.close();
-        return sb.toString();
-    }
-
     /* ---------------- Peticiones a internet ---------------- */
 
     private void peticion(String id, String metodo, String url, String cuerpo, String cabeceras) {
-        int code = 0;
-        String txt;
-        HttpURLConnection c = null;
-        try {
-            c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(90000);
-            String m = metodo == null ? "GET" : metodo.toUpperCase(Locale.ROOT);
-            if (m.equals("PATCH")) {
-                // HttpURLConnection no admite PATCH: Firebase acepta POST + esta cabecera
-                c.setRequestMethod("POST");
-                c.setRequestProperty("X-HTTP-Method-Override", "PATCH");
-            } else {
-                c.setRequestMethod(m);
-            }
-            if (cabeceras != null && !cabeceras.isEmpty()) {
-                JSONObject h = new JSONObject(cabeceras);
-                Iterator<String> it = h.keys();
-                while (it.hasNext()) {
-                    String k = it.next();
-                    c.setRequestProperty(k, h.getString(k));
-                }
-            }
-            if (cuerpo != null && !cuerpo.isEmpty() && !m.equals("GET") && !m.equals("DELETE")) {
-                byte[] datos = cuerpo.getBytes(StandardCharsets.UTF_8);
-                c.setDoOutput(true);
-                c.setFixedLengthStreamingMode(datos.length);
-                try (OutputStream os = c.getOutputStream()) { os.write(datos); }
-            }
-            code = c.getResponseCode();
-            InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
-            txt = is == null ? "" : leer(is);
-        } catch (Exception e) {
-            txt = e.getClass().getSimpleName() + ": " + e.getMessage();
-        } finally {
-            if (c != null) c.disconnect();
-        }
-        js("window.__http(" + q(id) + "," + code + "," + q(txt) + ")");
+        Red.Respuesta r = Red.pedir(metodo, url, cuerpo, cabeceras, 90000);
+        js("window.__http(" + q(id) + "," + r.codigo + "," + q(r.texto) + ")");
     }
 
     /* ---------------- Escuchar Firebase en directo (EventSource) ---------------- */
@@ -252,7 +257,7 @@ public class MainActivity extends Activity {
                 int code = c.getResponseCode();
                 if (code != 200) {
                     InputStream es = c.getErrorStream();
-                    String err = es == null ? "" : leer(es);
+                    String err = es == null ? "" : Red.leer(es);
                     js("window.__sseError&&__sseError(" + code + "," + q(err) + ")");
                     throw new IOException("HTTP " + code);
                 }

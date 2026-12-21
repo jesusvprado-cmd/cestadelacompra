@@ -8,7 +8,8 @@ App Android con una lista de la compra compartida entre dos móviles. Lo que añ
 - Habituales: lo que compráis a menudo, para añadirlo con un toque.
 - Foto de una lista escrita a mano (la lee Gemini) y dictado por voz.
 - Compartir un mensaje de WhatsApp con la app para añadir lo que dice.
-- Funciona sin cobertura y envía los cambios cuando vuelve.
+- Funciona sin cobertura y envía los cambios cuando vuelve, aunque la app esté cerrada.
+- Avisa de lo que añade el otro móvil con la app cerrada (Android lo mira cada 15 minutos o más).
 - Se actualiza desde el propio móvil.
 
 ## Puesta en marcha (una sola vez)
@@ -78,6 +79,8 @@ hogares/<código>/
 | `app/src/main/assets/index.html` | pantalla y lógica (HTML + JavaScript) |
 | `MainActivity.java` | puente con Android: red, directo, cámara, voz, compartir |
 | `Actualizaciones.java` | busca versiones nuevas en segundo plano |
+| `Sincronizar.java` | con la app cerrada, envía lo pendiente y avisa de novedades |
+| `Red.java` | peticiones a internet |
 | `.github/workflows/build.yml` | compila, firma y publica el APK |
 
 Se habla con Firebase por REST, con una conexión en directo mientras la app está abierta. Los cambios se aplican primero en el móvil y, sin red, quedan en cola. `index.html` se puede abrir en el navegador del ordenador para probar (botón «Probar sin conexión»).
