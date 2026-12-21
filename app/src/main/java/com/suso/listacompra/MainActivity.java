@@ -6,6 +6,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
@@ -89,12 +90,8 @@ public class MainActivity extends Activity {
         viva = this;
         prefs = getSharedPreferences("lista", MODE_PRIVATE);
         portapapeles = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        getWindow().setStatusBarColor(0xFFFF9000);
-        // Barra de estado naranja claro: iconos oscuros para que se lean.
-        if (Build.VERSION.SDK_INT >= 23)
-            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-
         web = new WebView(this);
+        pintarBarra(temaOscuro());
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -127,6 +124,34 @@ public class MainActivity extends Activity {
         Actualizaciones.programar(this);
         Sincronizar.programar(this);
         pedirPermisoNotificaciones();
+    }
+
+    /* ---------------- Tema claro u oscuro ---------------- */
+
+    private boolean sistemaOscuro() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** El tema elegido en Ajustes, para que no haya un fogonazo blanco antes de cargar la página. */
+    private boolean temaOscuro() {
+        String tema = "auto";
+        try { tema = new JSONObject(prefs.getString("cfg", "{}")).optString("tema", "auto"); } catch (Exception ignored) { }
+        return tema.equals("oscuro") || (!tema.equals("claro") && sistemaOscuro());
+    }
+
+    private void pintarBarra(boolean oscuro) {
+        if (web == null) return;
+        web.setBackgroundColor(oscuro ? 0xFF161210 : 0xFFF6F4F1);
+        getWindow().setStatusBarColor(oscuro ? 0xFF241C15 : 0xFFFF9000);
+        // Con la barra naranja, iconos oscuros para que se lean.
+        if (Build.VERSION.SDK_INT >= 23)
+            getWindow().getDecorView().setSystemUiVisibility(oscuro ? 0 : android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        js("window.alCambiarTema&&alCambiarTema()");
     }
 
     private void pedirPermisoNotificaciones() {
@@ -533,6 +558,10 @@ public class MainActivity extends Activity {
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
+
+        @JavascriptInterface public boolean sistemaOscuro() { return MainActivity.this.sistemaOscuro(); }
+
+        @JavascriptInterface public void pintarBarra(final boolean oscuro) { ui.post(() -> MainActivity.this.pintarBarra(oscuro)); }
 
         @JavascriptInterface public int versionCode() { return Actualizaciones.codigoInstalado(MainActivity.this); }
 
