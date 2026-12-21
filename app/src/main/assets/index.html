@@ -462,6 +462,8 @@ function conectar(){
   }
   pintarSync();
 }
+// Al salir se guarda ya lo que se ha visto: con la app cerrada se compara con esto para avisar solo de lo nuevo.
+window.alPausar=()=>{clearTimeout(tCache);store.set('cache',JSON.stringify(D));};
 window.alVolver=()=>{if(configurado())conectar();comprobarActualizacion(false);recibirCompartido();};
 function pintarSync(){
   const el=$('#sync');
