@@ -41,7 +41,7 @@ El plan gratuito sobra para dos personas.
 
 ### 2. Gemini (para fotos y dictado)
 
-En **aistudio.google.com → Get API key → Create API key**. Se pega en Ajustes de la app. Sin clave la app funciona, pero no lee fotos. En el nivel gratuito Google puede usar lo que se envía (fotos de listas y frases dictadas).
+En **aistudio.google.com → Get API key → Create API key**. Se pega en Ajustes → Avanzado. Sin clave la app funciona, pero no lee fotos. En el nivel gratuito Google puede usar lo que se envía (fotos de listas y frases dictadas).
 
 ### 3. Compilar e instalar
 
@@ -54,11 +54,11 @@ La firma está en dos secretos del repositorio (**Settings → Secrets and varia
 - **Primer móvil:** tu nombre → «Crear nuestra lista» → pega la dirección de Firebase. Luego **Ajustes → Enviar el código** por WhatsApp.
 - **Segundo móvil:** su nombre → «Tengo un código» → pega el mensaje → **Unirme**.
 
-El código lleva la dirección de Firebase y la clave de Gemini. Si se filtra: **Ajustes → Cambiar a un código nuevo**, elige borrar la antigua y vuelve a enviarlo.
+El código lleva la dirección de Firebase y la clave de Gemini. Si se filtra: **Ajustes → Avanzado → Cambiar a un código nuevo**, elige borrar la antigua y vuelve a enviarlo.
 
 ## Si algo falla
 
-**Ajustes → Registro de pruebas → Copiar todo**. La clave de Gemini y el código de casa salen tapados.
+**Ajustes → Avanzado → Registro de pruebas → Copiar todo**. La clave de Gemini y el código de casa salen tapados.
 
 - Error de permiso: las reglas de Firebase están mal pegadas o sin publicar.
 - El micrófono no hace nada: hace falta la app de Google instalada y actualizada.
@@ -67,10 +67,10 @@ El código lleva la dirección de Firebase y la clave de Gemini. Si se filtra: *
 
 ```
 hogares/<código>/
-  listas/<id>        { nombre, orden }
+  listas/<id>        { nombre, orden, secciones }
   items/<lista>/<id> { nombre, cantidad, seccion, por, hecho, hechoPor, cuando, creado }
   habituales/<clave> { nombre, seccion, veces, ultima }
-  ajustes/orden      "fruta,carne,…"
+  ajustes/orden      "fruta,carne,…" (si la lista no tiene el suyo)
 ```
 
 | Archivo | Qué hace |
