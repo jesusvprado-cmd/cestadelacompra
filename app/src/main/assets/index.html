@@ -72,6 +72,12 @@ svg.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 .hecho .check{background:var(--hoja);border-color:var(--hoja)}
 .hecho .nom{text-decoration:line-through;color:var(--gris);font-weight:400}
 .hecho .cant{background:var(--suave);color:var(--gris)}
+.faltan{display:flex;flex-wrap:wrap;gap:.45rem}
+.falta{display:flex;max-width:100%;border:1px dashed var(--borde);border-radius:2rem;overflow:hidden}
+.falta button{min-height:44px;padding:.35rem .3rem .35rem .9rem;font-size:.92rem;text-align:left}
+.falta small{margin-left:.4rem;font-size:.72rem;color:var(--gris)}
+.falta button+button{min-width:44px;padding:0 .5rem;text-align:center;color:var(--gris)}
+.falta button:active{background:var(--claro)}
 .carro-cab{display:flex;align-items:center;gap:.5rem;margin:1.3rem 0 .4rem}
 .carro-cab button.ver{flex:1;text-align:left;font-weight:700;color:var(--gris);font-size:.9rem;padding:.4rem 0}
 .carro-cab button.vaciar{background:var(--tarjeta);border:1px solid var(--linea);border-radius:2rem;padding:.35rem .8rem;font-size:.85rem;color:var(--rojo)}
@@ -284,7 +290,7 @@ function claveHabitual(nombre){
 // Cambia el nombre de un habitual; si el nuevo ya existía, se juntan.
 function renombrarHabitual(k0,nombre,seccion){
   const k=clave(nombre),a=D.habituales[k0]||{},b=k!==k0&&D.habituales[k]||{};
-  const upd={[k]:{nombre,seccion,veces:(a.veces||0)+(b.veces||0),ultima:Math.max(a.ultima||0,b.ultima||0)}};
+  const upd={[k]:{nombre,seccion,veces:(a.veces||0)+(b.veces||0),ultima:Math.max(a.ultima||0,b.ultima||0),compras:Object.assign({},b.compras,a.compras)}};
   if(k!==k0)upd[k0]=null;
   escribir('PATCH','habituales',upd);
 }
@@ -569,11 +575,46 @@ function anadirTexto(v){
   anadirAvisando(prods);
   $('#entrada').value='';pintarSugerencias();
 }
+/* ---- «Puede que falte»: cada cuánto se compra cada habitual ---- */
+// Al coger un producto se apunta el día en habituales/<clave>/compras/dAAAAMMDD, con la lista donde se compró.
+const claveDia=d=>'d'+(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate());
+const numDia=k=>{const n=+k.slice(1);return Math.round(Date.UTC(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100)/864e5);};
+const numHoy=()=>numDia(claveDia(new Date()));
+const MAX_COMPRAS=8;
+function apuntarCompra(L,nombre){
+  const k=claveHabitual(nombre),h=D.habituales[k];if(!h)return;
+  const hoy=claveDia(new Date()),upd={['compras/'+hoy]:L,hasta:null};
+  Object.keys(h.compras||{}).filter(d=>d!==hoy).sort().slice(0,-(MAX_COMPRAS-1)).forEach(d=>upd['compras/'+d]=null);
+  escribir('PATCH','habituales/'+k,upd);
+}
+function borrarCompra(L,nombre,cuando){
+  const k=claveHabitual(nombre),d=claveDia(new Date(cuando||Date.now())),h=D.habituales[k];
+  if(h&&h.compras&&h.compras[d]===L)escribir('DELETE',`habituales/${k}/compras/${d}`);
+}
+// Hacen falta tres compras. Toca cuando pasa el intervalo habitual; si pasa el triple, es que ya no se compra.
+function ritmo(h){
+  const dias=Object.keys(h.compras||{}).sort();if(dias.length<3)return null;
+  const n=dias.map(numDia),saltos=n.slice(1).map((x,i)=>x-n[i]).sort((a,b)=>a-b),m=saltos.length>>1;
+  const cada=Math.max(2,Math.round(saltos.length%2?saltos[m]:(saltos[m-1]+saltos[m])/2));
+  return {cada,van:numHoy()-n[n.length-1],lista:h.compras[dias[dias.length-1]]};
+}
+function puedeQueFalte(L){
+  const hoy=numHoy(),res=[];
+  for(const [k,h] of Object.entries(D.habituales)){
+    if(!h||!h.nombre||!h.compras||(h.hasta||0)>hoy)continue;
+    const x=ritmo(h);
+    if(!x||x.van<x.cada||x.van>x.cada*3||(x.lista!==L&&D.listas[x.lista]))continue;
+    if(Object.keys(D.listas).some(l=>pendienteEnLista(l,h.nombre)))continue;
+    res.push({k,h,x});
+  }
+  return res.sort((a,b)=>b.x.van/b.x.cada-a.x.van/a.x.cada).slice(0,5);
+}
 function alternar(L,id){
   const it=(D.items[L]||{})[id];if(!it)return;
-  if(it.hecho)escribir('PATCH',`items/${L}/${id}`,{hecho:false,hechoPor:null,cuando:null});
+  if(it.hecho){const cuando=it.cuando;escribir('PATCH',`items/${L}/${id}`,{hecho:false,hechoPor:null,cuando:null});borrarCompra(L,it.nombre,cuando);}
   else{
     escribir('PATCH',`items/${L}/${id}`,{hecho:true,hechoPor:CFG.nombre||'',cuando:{'.sv':'timestamp'}});
+    apuntarCompra(L,it.nombre);
     aviso(it.nombre+' en el carro',false,'Deshacer',()=>{const x=(D.items[L]||{})[id];if(x&&x.hecho)alternar(L,id);});
   }
 }
@@ -611,6 +652,8 @@ function render(){
     if(!g.length)continue;
     h+=`<div class="seccion"><span>${SEC[s].e}</span>${esc(SEC[s].n)}</div><div class="grupo">${g.map(filaItem).join('')}</div>`;
   }
+  const falta=puedeQueFalte(L);
+  if(falta.length)h+=`<div class="seccion">Puede que falte</div><div class="faltan">${falta.map(({k,h:f,x})=>`<span class="falta"><button data-falta="${esc(k)}" aria-label="Añadir ${esc(f.nombre)}">＋ ${esc(f.nombre)}<small>cada ${x.cada} días</small></button><button data-nofalta="${esc(k)}" aria-label="${esc(f.nombre)}: ahora no">×</button></span>`).join('')}</div>`;
   if(hechos.length){
     h+=`<div class="carro-cab"><button class="ver" data-accion="verCarro">${verCarro?FL.abajo:FL.der} En el carro (${hechos.length})</button><button class="vaciar" data-accion="vaciar">Quitar del todo</button></div>`;
     if(verCarro)h+=`<div class="grupo">${hechos.map(filaItem).join('')}</div>`;
@@ -1406,6 +1449,13 @@ function eventos(){
       if(ac.dataset.accion==='nuevaLista')nuevaLista();
       if(ac.dataset.accion==='verCarro'){verCarro=!verCarro;render();}
       if(ac.dataset.accion==='vaciar'){const ids=itemsDe(L).filter(it=>it.hecho).map(it=>it.id);borrarItems(L,ids,ids.length===1?'1 producto quitado del carro':`${ids.length} productos quitados del carro`);}
+      return;
+    }
+    const fa=e.target.closest('[data-falta],[data-nofalta]');
+    if(fa){
+      const k=fa.dataset.falta||fa.dataset.nofalta,f=D.habituales[k];if(!f)return;
+      if(fa.dataset.falta)anadirAvisando([{nombre:f.nombre,cantidad:'',seccion:f.seccion}]);
+      else escribir('PATCH','habituales/'+k,{hasta:numHoy()+Math.max(2,Math.round((ritmo(f)||{cada:7}).cada/2))});
       return;
     }
     const it=e.target.closest('.item');if(it)alternar(L,it.dataset.id);

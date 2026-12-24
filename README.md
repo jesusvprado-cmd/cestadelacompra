@@ -6,6 +6,8 @@ App Android con una lista de la compra compartida entre dos móviles. Lo que añ
 - Ordenada por secciones del súper, en el orden de vuestros pasillos.
 - Cantidad, quién lo añadió y cuándo. Al tachar, quién lo cogió.
 - Habituales: lo que compráis a menudo, para añadirlo con un toque.
+- «Puede que falte»: tras tres compras de un producto, sugiere cuándo toca reponerlo.
+- Widget para la pantalla de inicio con lo que falta por coger.
 - Foto de una lista, captura o receta (la lee Gemini) y dictado por voz.
 - Compartir con la app un mensaje de WhatsApp o una imagen para añadir lo que dice.
 - Funciona sin cobertura y envía los cambios cuando vuelve, aunque la app esté cerrada.
@@ -70,7 +72,7 @@ El código lleva la dirección de Firebase y la clave de Gemini. Si se filtra: *
 hogares/<código>/
   listas/<id>        { nombre, orden, secciones }
   items/<lista>/<id> { nombre, cantidad, seccion, por, hecho, hechoPor, cuando, creado }
-  habituales/<clave> { nombre, seccion, veces, ultima }
+  habituales/<clave> { nombre, seccion, veces, ultima, compras: { dAAAAMMDD: lista }, hasta }
   ajustes/orden      "fruta,carne,…" (si la lista no tiene el suyo)
 ```
 
@@ -80,6 +82,7 @@ hogares/<código>/
 | `MainActivity.java` | puente con Android: red, directo, cámara, voz, compartir |
 | `Actualizaciones.java` | busca versiones nuevas en segundo plano |
 | `Sincronizar.java` | con la app cerrada, envía lo pendiente y avisa de novedades |
+| `Widget.java` | widget de la pantalla de inicio |
 | `Red.java` | peticiones a internet |
 | `.github/workflows/build.yml` | compila, firma y publica el APK |
 
