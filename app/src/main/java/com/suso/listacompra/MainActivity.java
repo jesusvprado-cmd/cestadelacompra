@@ -508,6 +508,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void set(String k, String v) {
             if (v == null || v.isEmpty()) prefs.edit().remove(k).apply();
             else prefs.edit().putString(k, v).apply();
+            if ("cache".equals(k)) prefs.edit().remove(Widget.ITEMS_FONDO).apply();
+            if ("cache".equals(k) || "cfg".equals(k)) Widget.actualizar(MainActivity.this);
         }
 
         @JavascriptInterface public void http(final String id, final String metodo, final String url, final String cuerpo, final String cabeceras) {

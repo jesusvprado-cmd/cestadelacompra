@@ -140,6 +140,8 @@ public class Sincronizar extends JobService {
         TreeMap<String, JSONObject> nuevos = deOtros(ahora, yo);
         nuevos.keySet().removeAll(vistos);
         if (MainActivity.visible) return; // la ha abierto mientras tanto
+        p.edit().putString(Widget.ITEMS_FONDO, ahora.toString()).apply();
+        Widget.actualizar(c);
         if (nuevos.isEmpty()) quitarAviso(c);
         else if (!avisados.containsAll(nuevos.keySet())) avisar(c, nuevos);
         p.edit().putStringSet("avisados", new HashSet<>(nuevos.keySet())).apply();
