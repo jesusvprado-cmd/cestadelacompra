@@ -881,7 +881,7 @@ function sumarProductos(prods){
 function htmlRev(){
   const L=listaSel(),n=REV.prods.filter(p=>p.ok&&p.nombre.trim()).length;
   return `<h2>Revisar</h2>
-  ${REV.foto?`<img class="mini" src="data:image/jpeg;base64,${REV.foto}">`:''}
+  ${REV.foto?`<img class="mini" src="data:image/jpeg;base64,${REV.foto.split(',')[0]}">`:''}
   ${REV.texto?`<div class="dicho">«${esc(REV.texto)}»</div>`:''}
   ${REV.cargando?`<div class="cargando"><span class="spin"></span>${esc(REV.cargando)}</div>`:''}
   ${REV.error?`<p class="err">${esc(REV.error)}</p>${REV.foto?'<div class="botones"><button class="prim" id="rRe">Reintentar</button></div>':''}`:''}
@@ -993,13 +993,13 @@ async function gemini(parts){
 function pedirFoto(){
   if(!configurado()){bienvenida();return;}
   if(!CFG.gemini){
-    abrir({html:()=>`<h2>Leer una lista en papel</h2>
+    abrir({html:()=>`<h2>Leer una lista o receta</h2>
       <p>Hace falta una clave de Gemini (gratis en <b>aistudio.google.com</b>).</p>
       <div class="botones"><button id="gX">Ahora no</button><button class="prim" id="gA">Poner la clave</button></div>`,
       montar:r=>{r.querySelector('#gX').onclick=cerrar;r.querySelector('#gA').onclick=()=>{cerrar();abrirAvanzado();};}});
     return;
   }
-  abrir({html:()=>`<h2>Foto de la lista</h2>
+  abrir({html:()=>`<h2>Foto de una lista o receta</h2>
     <button class="boton prim bloque" id="fC">Hacer la foto</button>
     <button class="boton bloque" id="fG">Elegir de la galería</button>
     <button class="boton bloque" id="fX">Cancelar</button>`,
@@ -1021,17 +1021,23 @@ function tomarFoto(camara){
 }
 window.__fotoCargando=()=>{REV=null;abrirRevision({cargando:'Preparando…'});};
 window.__foto=(b64,err)=>{
-  if(!b64){if(revAbierta()&&REV&&!REV.prods.length){REV=null;cerrar();}if(err)aviso(err,true);return;}
+  if(!b64){if(revAbierta()&&REV){if(REV.prods.length)abrirRevision({cargando:''});else{REV=null;cerrar();}}if(err)aviso(err,true);return;}
   if(!REV||!revAbierta())return; // cancelado mientras se preparaba
   leerFoto(b64);
 };
+const PROMPT_FOTO=`
+La imagen puede ser una lista escrita a mano (papel, post-it o pizarra), una captura de pantalla (receta, nota, chat, web) o una página impresa. Saca los productos que habría que comprar.
+- En una lista, ignora lo que esté tachado o marcado como hecho, las fechas, los precios y los dibujos.
+- En una receta, saca todos los ingredientes con su cantidad tal como aparece ("200 g", "3", "1 cucharada"). Si pone "al gusto" o "una pizca", deja la cantidad vacía. No saques los pasos, los utensilios, las raciones ni el agua del grifo.
+- Si no hay ningún producto ni ingrediente, devuelve "productos" vacío.`;
 async function leerFoto(b64){
   if(!revAbierta())REV=null;
   if(REV&&REV.foto===b64)REV.prods=REV.prods.filter(p=>p.ok&&p.nombre);
   abrirRevision({foto:b64,cargando:'Leyendo…',error:''});
   const esta=REV; // si se cancela, la respuesta que llegue después se ignora
   try{
-    const prods=await gemini([{text:promptBase()+'\nLa imagen es una lista de la compra escrita a mano (papel, post-it o pizarra). Ignora lo que esté tachado, fechas, precios y dibujos. Si no ves ninguna lista, devuelve "productos" vacío.'},{inline_data:{mime_type:'image/jpeg',data:b64}}]);
+    const trozos=b64.split(','); // una captura larga llega en varios trozos
+    const prods=await gemini([{text:promptBase()+PROMPT_FOTO+(trozos.length>1?`\nSon ${trozos.length} trozos seguidos de la misma captura, de arriba abajo, y se solapan un poco: no repitas productos.`:'')},...trozos.map(data=>({inline_data:{mime_type:'image/jpeg',data}}))]);
     if(REV!==esta)return;
     sumarProductos(prods);
     abrirRevision({cargando:''});
@@ -1086,7 +1092,24 @@ function limpiarCompartido(t){
   return String(t||'').replace(/^\s*\[[^\]]{1,40}\]\s*[^:\n]{1,40}:\s*/gm,'')
     .split('\n').flatMap(partirComas).map(c=>c.replace(/^\s*(?:por favor,?\s+)?(?:compra|comprar|compras|trae|traer|traes|coge|coger|pilla|hace falta|hacen falta|necesitamos|falta|faltan)\s+/i,'')).join('\n');
 }
+// Una imagen compartida se lee como si se hubiera elegido de la galería.
+function recibirImagen(){
+  let hay=false;try{hay=!!(AND&&AND.hayImagen&&AND.hayImagen());}catch(e){}
+  if(!hay)return false;
+  log('Imagen compartida');
+  if(!CFG.nombre||!configurado())aviso('Primero configura la lista.',true);
+  else if(!listaSel())aviso('Primero crea una lista',true);
+  else if(!CFG.gemini)pedirFoto();
+  else{
+    if(revAbierta()&&REV)abrirRevision({cargando:'Preparando…',error:''});else window.__fotoCargando();
+    AND.leerImagen(true);
+    return true;
+  }
+  AND.leerImagen(false);
+  return true;
+}
 function recibirCompartido(){
+  if(recibirImagen())return;
   let t='';try{t=AND&&AND.textoCompartido?AND.textoCompartido():'';}catch(e){}
   t=String(t||'').trim();if(!t)return;
   log('Texto compartido:',t.slice(0,300));

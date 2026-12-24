@@ -6,8 +6,8 @@ App Android con una lista de la compra compartida entre dos móviles. Lo que añ
 - Ordenada por secciones del súper, en el orden de vuestros pasillos.
 - Cantidad, quién lo añadió y cuándo. Al tachar, quién lo cogió.
 - Habituales: lo que compráis a menudo, para añadirlo con un toque.
-- Foto de una lista escrita a mano (la lee Gemini) y dictado por voz.
-- Compartir un mensaje de WhatsApp con la app para añadir lo que dice.
+- Foto de una lista, captura o receta (la lee Gemini) y dictado por voz.
+- Compartir con la app un mensaje de WhatsApp o una imagen para añadir lo que dice.
 - Funciona sin cobertura y envía los cambios cuando vuelve, aunque la app esté cerrada.
 - Avisa de lo que añade el otro móvil con la app cerrada (Android lo mira cada 15 minutos o más).
 - Se actualiza desde el propio móvil.
