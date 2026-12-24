@@ -44,6 +44,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Lista de la compra: toda la pantalla está en assets/index.html.
@@ -54,6 +55,8 @@ public class MainActivity extends Activity {
 
     private static final int REQ_VOZ = 11, REQ_CAMARA = 12, REQ_GALERIA = 13;
     private static final int MAX_LADO = 1800;
+    private static final int MAX_PIXELES = 24_000_000;
+    private static final int MAX_TROZOS = 8;
 
     private WebView web;
     private SharedPreferences prefs;
@@ -66,6 +69,7 @@ public class MainActivity extends Activity {
     private volatile boolean instalarAlVolver = false;
     /** Texto que otra app (WhatsApp…) ha compartido con la nuestra y que el JavaScript aún no ha recogido. */
     private volatile String textoCompartido = null;
+    private volatile Uri imagenCompartida = null;
     /** Lo que llega antes de que la página esté cargada (la foto, si Android cerró la app mientras tanto) espera aquí. */
     private final ArrayList<String> enEspera = new ArrayList<>();
     private boolean paginaLista = false;
@@ -173,8 +177,11 @@ public class MainActivity extends Activity {
 
     private void recogerCompartido(Intent i) {
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        Uri imagen = i.getType() != null && i.getType().startsWith("image/") ? (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM) : null;
         CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
-        if (t != null && t.toString().trim().length() > 0) textoCompartido = t.toString();
+        // Solo content://: con file:// otra app podría hacernos abrir nuestros propios archivos.
+        if (imagen != null && "content".equals(imagen.getScheme())) imagenCompartida = imagen;
+        else if (t != null && t.toString().trim().length() > 0) textoCompartido = t.toString();
         i.setAction(Intent.ACTION_MAIN); // que no se vuelva a procesar si se recrea la pantalla
     }
 
@@ -354,14 +361,44 @@ public class MainActivity extends Activity {
         return is;
     }
 
+    private static Bitmap cambiar(Bitmap viejo, Bitmap nuevo) {
+        if (nuevo != viejo) viejo.recycle();
+        return nuevo;
+    }
+
+    private static boolean esLarga(int ancho, int alto) {
+        return Math.max(ancho, alto) > 2.5f * Math.min(ancho, alto);
+    }
+
+    /** Cuánto reducir al abrirla: una captura larga se mide por el lado corto, para que el texto no se pierda. */
+    static int muestra(int ancho, int alto) {
+        int lado = esLarga(ancho, alto) ? 2 * Math.min(ancho, alto) : Math.max(ancho, alto);
+        int m = 1;
+        while (lado / (m * 2) >= MAX_LADO || (long) (ancho / m) * (alto / m) > MAX_PIXELES) m *= 2;
+        return m;
+    }
+
+    /** Corta una captura larga en trozos {desde, alto} que se solapan un poco, para no partir una línea sin que salga entera en otro. */
+    static List<int[]> trozos(int ancho, int alto) {
+        List<int[]> res = new ArrayList<>();
+        if (alto <= ancho || !esLarga(ancho, alto)) {
+            res.add(new int[]{0, alto});
+            return res;
+        }
+        int solape = ancho / 6;
+        int n = Math.min(MAX_TROZOS, (int) Math.ceil((double) (alto - solape) / (2 * ancho - solape)));
+        int paso = (int) Math.ceil((double) (alto - solape) / n);
+        for (int y = 0; y + solape < alto; y += paso) res.add(new int[]{y, Math.min(paso + solape, alto - y)});
+        return res;
+    }
+
     private void prepararFoto(Uri uri) {
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             try (InputStream is = abrir(uri)) { BitmapFactory.decodeStream(is, null, o); }
             if (o.outWidth <= 0 || o.outHeight <= 0) throw new IOException("la imagen no se puede leer");
-            int lado = Math.max(o.outWidth, o.outHeight), muestra = 1;
-            while (lado / (muestra * 2) >= MAX_LADO) muestra *= 2;
+            int muestra = muestra(o.outWidth, o.outHeight);
             BitmapFactory.Options o2 = new BitmapFactory.Options();
             o2.inSampleSize = muestra;
             Bitmap bm;
@@ -376,20 +413,25 @@ public class MainActivity extends Activity {
                 else if (or == ExifInterface.ORIENTATION_ROTATE_270) giro = 270;
             } catch (Exception ignored) { }
 
-            float escala = Math.min(1f, (float) MAX_LADO / Math.max(bm.getWidth(), bm.getHeight()));
-            if (escala < 1f || giro != 0) {
+            if (giro != 0) {
                 Matrix m = new Matrix();
-                if (escala < 1f) m.postScale(escala, escala);
-                if (giro != 0) m.postRotate(giro);
-                Bitmap b2 = Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
-                if (b2 != bm) bm.recycle();
-                bm = b2;
+                m.postRotate(giro);
+                bm = cambiar(bm, Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true));
             }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            bm.compress(Bitmap.CompressFormat.JPEG, 85, out);
+            StringBuilder b64 = new StringBuilder();
+            for (int[] t : trozos(bm.getWidth(), bm.getHeight())) {
+                float escala = Math.min(1f, (float) MAX_LADO / Math.max(bm.getWidth(), t[1]));
+                Matrix m = new Matrix();
+                m.postScale(escala, escala);
+                Bitmap parte = Bitmap.createBitmap(bm, 0, t[0], bm.getWidth(), t[1], m, true);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                parte.compress(Bitmap.CompressFormat.JPEG, 85, out);
+                if (parte != bm) parte.recycle();
+                if (b64.length() > 0) b64.append(',');
+                b64.append(Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP));
+            }
             bm.recycle();
-            String b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-            js("window.__foto(" + q(b64) + ",'')");
+            js("window.__foto(" + q(b64.toString()) + ",'')");
         } catch (Throwable e) {
             js("window.__foto(null," + q("No se pudo leer la foto: " + e.getMessage()) + ")");
         }
@@ -550,6 +592,15 @@ public class MainActivity extends Activity {
             String t = textoCompartido;
             textoCompartido = null;
             return t == null ? "" : t;
+        }
+
+        @JavascriptInterface public boolean hayImagen() { return imagenCompartida != null; }
+
+        /** Lee la imagen compartida o, si aún no se puede, la descarta. */
+        @JavascriptInterface public void leerImagen(boolean si) {
+            final Uri uri = imagenCompartida;
+            imagenCompartida = null;
+            if (si && uri != null) new Thread(() -> prepararFoto(uri)).start();
         }
 
         @JavascriptInterface public void pantallaEncendida(final boolean si) {
