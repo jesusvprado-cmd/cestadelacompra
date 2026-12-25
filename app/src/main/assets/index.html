@@ -973,7 +973,7 @@ ${hab?`- Si un producto es el mismo que alguno de estos que la familia compra a 
 `;
 }
 let MODELOS=null;
-async function buscarModelo(excluir){
+async function buscarModelo(excluir,ligero){
   if(!MODELOS){
     const r=await http('GET','https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',null,{'x-goog-api-key':CFG.gemini});
     if(r.status!==200){log('Lista de modelos',r.status,r.text.slice(0,200));return null;}
@@ -985,13 +985,20 @@ async function buscarModelo(excluir){
       .sort((a,b)=>nota(b)-nota(a));
     log('Modelos flash disponibles:',MODELOS.slice(0,8).join(', '));
   }
-  return MODELOS.find(m=>!(excluir&&excluir.has(m)))||null;
+  const libres=MODELOS.filter(m=>!(excluir&&excluir.has(m)));
+  return (ligero&&libres.find(m=>/lite/.test(m)))||libres[0]||null;
 }
+// Lo que da Android cuando de verdad no hay red; lo demás es un corte o una tardanza de Gemini.
+const sinRed=t=>/UnknownHost|NoRouteToHost|ENETUNREACH|ConnectException/i.test(t);
 function mensajeGemini(r){
   const t=r.text||'';
-  if(r.status===0)return 'No hay conexión a internet.';
+  if(r.status===0){
+    if(sinRed(t))return 'No hay conexión a internet.';
+    if(/Timeout/i.test(t))return 'Gemini tarda demasiado en contestar. Prueba en un rato.';
+    return 'Se ha cortado la conexión con Gemini. Pulsa «Reintentar».';
+  }
   if(/API_KEY_INVALID|API key not valid/i.test(t))return 'La clave de Gemini no es válida. Revísala en Ajustes → Avanzado.';
-  if(r.status===403)return 'La clave de Gemini no tiene permiso. Crea una nueva en aistudio.google.com.';
+  if(r.status===401||r.status===403)return 'La clave de Gemini no tiene permiso. Crea una nueva en aistudio.google.com.';
   if(r.status===429)return 'Límite gratuito de Gemini. Prueba en un minuto.';
   if(r.status===400&&/location|region|country/i.test(t))return 'Gemini no está disponible desde aquí con esta clave.';
   return `Gemini ha fallado (código ${r.status}). Mira el registro en Ajustes → Avanzado.`;
@@ -1001,20 +1008,29 @@ async function gemini(parts){
   const cuerpo=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.1,responseMimeType:'application/json',responseSchema:ESQUEMA}});
   let modelo=CFG.modelo||'gemini-flash-latest';
   const probados=new Set();
+  let cortes=0,prestado=false; // prestado: modelo usado solo esta vez, porque el habitual tardaba
   for(let intento=0;intento<7;intento++){
     const t0=Date.now();
     const r=await http('POST',`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,cuerpo,{'Content-Type':'application/json','x-goog-api-key':CFG.gemini});
     log('Gemini',modelo,'→',r.status,(Date.now()-t0)+' ms');
     if(r.status===200){
       let txt='';
-      try{const j=JSON.parse(r.text);txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');}catch(e){}
+      try{const j=JSON.parse(r.text),fin=j.candidates&&j.candidates[0]&&j.candidates[0].finishReason;if(fin!=='STOP')log('Gemini acabó por:',fin||j.promptFeedback||'-');txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');}catch(e){}
       txt=txt.replace(/^```(?:json)?\s*|\s*```$/g,'').trim();
       log('Respuesta:',txt.slice(0,500));
       let prods;try{prods=(JSON.parse(txt).productos||[]).filter(p=>p&&p.nombre);}catch(e){throw new Error('Gemini ha contestado algo raro. Vuelve a probar.');}
-      if(modelo!==CFG.modelo){CFG.modelo=modelo;guardarCfg();log('Desde ahora uso el modelo',modelo);}
+      if(modelo!==CFG.modelo&&!prestado){CFG.modelo=modelo;guardarCfg();log('Desde ahora uso el modelo',modelo);}
       return prods;
     }
     log('Error Gemini:',r.text.slice(0,400));
+    if(r.status===0&&!sinRed(r.text)&&++cortes<3){
+      if(/Timeout/i.test(r.text)){
+        probados.add(modelo);
+        const otro=await buscarModelo(probados,true);
+        if(otro){log('Tarda demasiado; pruebo con',otro);modelo=otro;prestado=true;}
+      }else await esperar(800*cortes);
+      continue;
+    }
     const noExiste=r.status===404||(r.status===400&&/not found|not supported|unknown name.*model/i.test(r.text));
     const saturado=r.status===500||r.status===503||r.status===504||(r.status===429&&!/per day|PerDay/i.test(r.text)&&intento>0)||/overloaded|UNAVAILABLE|high demand/i.test(r.text);
     const cupoAgotado=r.status===429;
