@@ -188,9 +188,12 @@ const store={
   get(k){try{if(AND){const v=AND.get(k);return v===''||v==null?null:v;}return localStorage.getItem(k);}catch(e){return null;}},
   set(k,v){try{if(AND)AND.set(k,v==null?'':String(v));else if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,String(v));}catch(e){}}
 };
-let CFG={nombre:'',db:'',hogar:'',gemini:'',modelo:'gemini-flash-latest',letra:'grande',lista:'',habOrden:'az',pantalla:true,tema:'auto'};
+const MODELO='gemini-flash-lite-latest';
+let CFG={nombre:'',db:'',hogar:'',gemini:'',modelo:MODELO,letra:'grande',lista:'',habOrden:'az',pantalla:true,tema:'auto'};
 try{Object.assign(CFG,JSON.parse(store.get('cfg')||'{}'));}catch(e){}
 function guardarCfg(){store.set('cfg',JSON.stringify(CFG));}
+// Antes venía de fábrica el modelo normal, que se quedaba sin contestar: se cambia una sola vez y luego se respeta lo que se elija.
+if(!CFG.lite){CFG.lite=true;if(CFG.modelo==='gemini-flash-latest')CFG.modelo=MODELO;guardarCfg();}
 
 /* ============ Registro de pruebas ============ */
 const REG=[];
@@ -1006,9 +1009,9 @@ function mensajeGemini(r){
 async function gemini(parts){
   if(!CFG.gemini)throw new Error('Falta la clave de Gemini (Ajustes → Avanzado).');
   const cuerpo=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.1,responseMimeType:'application/json',responseSchema:ESQUEMA}});
-  let modelo=CFG.modelo||'gemini-flash-latest';
+  let modelo=CFG.modelo||MODELO;
   const probados=new Set();
-  let cortes=0,prestado=false; // prestado: modelo usado solo esta vez, porque el habitual tardaba
+  let cortes=0,prestado=false; // prestado: modelo usado solo esta vez, porque el habitual tardaba o estaba saturado
   for(let intento=0;intento<7;intento++){
     const t0=Date.now();
     const r=await http('POST',`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,cuerpo,{'Content-Type':'application/json','x-goog-api-key':CFG.gemini});
@@ -1039,7 +1042,7 @@ async function gemini(parts){
       // probar otro modelo: si no existe, enseguida; si está saturado, tras un reintento con el mismo
       if(noExiste||cupoAgotado||intento>=1){
         const otro=await buscarModelo(probados);
-        if(otro){log('Cambio al modelo',otro);modelo=otro;await esperar(400);continue;}
+        if(otro){log('Cambio al modelo',otro);modelo=otro;prestado=!noExiste;await esperar(400);continue;}
       }
       if(saturado){await esperar(1200*(intento+1));continue;}
     }
@@ -1286,7 +1289,7 @@ function abrirAvanzado(){
   montar:r=>{
     const q=s=>r.querySelector(s);
     q('#aK').onchange=()=>{CFG.gemini=q('#aK').value.trim();guardarCfg();};
-    q('#aM').onchange=()=>{CFG.modelo=q('#aM').value.trim()||'gemini-flash-latest';guardarCfg();};
+    q('#aM').onchange=()=>{CFG.modelo=q('#aM').value.trim()||MODELO;guardarCfg();};
     q('#aDb').onchange=()=>{
       const u=q('#aDb').value.trim();
       if(!u||u===CFG.db)return;
