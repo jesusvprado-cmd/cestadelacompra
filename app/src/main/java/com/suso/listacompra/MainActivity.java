@@ -250,7 +250,7 @@ public class MainActivity extends Activity {
     /* ---------------- Peticiones a internet ---------------- */
 
     private void peticion(String id, String metodo, String url, String cuerpo, String cabeceras) {
-        Red.Respuesta r = Red.pedir(metodo, url, cuerpo, cabeceras, 90000);
+        Red.Respuesta r = Red.pedir(metodo, url, cuerpo, cabeceras, 45000); // si Gemini se cuelga, el JavaScript prueba con otro modelo
         js("window.__http(" + q(id) + "," + r.codigo + "," + q(r.texto) + ")");
     }
 

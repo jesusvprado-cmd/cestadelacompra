@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpRetryException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -64,6 +65,10 @@ final class Red {
             code = c.getResponseCode();
             InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
             txt = is == null ? "" : leer(is);
+        } catch (HttpRetryException e) {
+            // Un 401 en una petición con cuerpo llega como excepción: no es falta de conexión.
+            code = e.responseCode();
+            txt = "HttpRetryException: " + e.getMessage();
         } catch (Exception e) {
             code = 0;
             txt = e.getClass().getSimpleName() + ": " + e.getMessage();
